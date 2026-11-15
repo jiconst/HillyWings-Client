@@ -2,12 +2,10 @@ using System;
 
 namespace HillyWings
 {
-    // Request/response DTOs for HillyWings-Server, deserialized via
-    // JsonUtility (same approach the local save system already uses --
-    // see Meta/SaveData.cs -- so no new JSON library is introduced).
-    // JsonUtility maps fields by exact name with no renaming support, so
-    // these fields are snake_case to match the server's JSON keys
-    // (FastAPI/Pydantic) rather than normal C# PascalCase.
+    // HillyWings-Server 요청/응답 DTO, JsonUtility로 역직렬화(로컬 저장
+    // 시스템과 같은 방식 — Meta/SaveData.cs 참고, 새 JSON 라이브러리 불필요).
+    // JsonUtility는 이름 변환 없이 정확한 이름으로 필드를 매핑하므로,
+    // 서버 JSON 키(FastAPI/Pydantic)에 맞춰 일반 C# PascalCase 대신 snake_case.
 
     [Serializable]
     public class SignupRequest
@@ -79,7 +77,7 @@ namespace HillyWings
     public class MyRankResponse
     {
         public string period;
-        public int rank; // 0 when the server sent null (no score in this window) -- see RankingService comment
+        public int rank; // 서버가 null 반환 시(이 기간 내 점수 없음) 0 — RankingService 주석 참고
         public int best_score;
     }
 

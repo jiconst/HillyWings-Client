@@ -9,19 +9,16 @@ namespace HillyWings
         English
     }
 
-    // Plain static class, not a MonoBehaviour singleton -- this project only
-    // allows GameManager/ScoreManager/SaveSystem as singletons (see
-    // CLAUDE.md conventions). Persists the chosen language through
-    // SaveSystem.Data.language, same pattern as CoinWallet/BirdCollection
-    // reading/writing their own slice of the save blob.
+    // 순수 static 클래스, MonoBehaviour 싱글톤 아님 — 이 프로젝트는
+    // GameManager/ScoreManager/SaveSystem만 싱글톤으로 허용(CLAUDE.md 규칙 참조).
+    // 선택된 언어는 SaveSystem.Data.language에 저장 — CoinWallet/BirdCollection이
+    // 저장 데이터의 자기 슬라이스를 읽고 쓰는 것과 같은 패턴.
     //
-    // Scope note: only strings that are ACTUALLY Korean in the current UI
-    // are in the table below. A lot of existing HUD/toast text ("GREAT
-    // SLIDE", "STREAK RESET", "Island {0} - {1}x", debug readouts, ...) was
-    // already written in English as a stylistic choice from early in the
-    // project (matching the arcade-game feel) and reads the same in both
-    // languages, so it was left as plain string literals at the call site
-    // rather than round-tripped through a translation table for no reason.
+    // 범위 주의: 아래 테이블에는 현재 UI에서 실제로 한국어인 문자열만 있음. 기존
+    // HUD/토스트 텍스트("GREAT SLIDE", "STREAK RESET", "Island {0} - {1}x",
+    // 디버그 출력 등)는 초기부터 아케이드 게임 느낌으로 영어로 작성된 것들이라
+    // 두 언어 모두 같아서, 굳이 번역 테이블을 거치지 않고 호출 위치에 그냥
+    // 문자열 리터럴로 남겨둠.
     public static class Localization
     {
         private static Language current = Language.Korean;
@@ -44,20 +41,18 @@ namespace HillyWings
             }
         }
 
-        // Called once from GameBootstrapper, before anything calls Get() --
-        // restores the saved language directly (bypassing the Current
-        // setter) so this doesn't re-save what was just loaded or fire
-        // OnLanguageChanged before any UI exists to hear it.
+        // GameBootstrapper에서 Get()이 처음 호출되기 전에 한 번 호출 —
+        // 저장된 언어를 직접 복원(Current setter 우회)하여 방금 로드한 값을
+        // 다시 저장하거나, UI가 존재하기 전에 OnLanguageChanged를 발생시키지 않음.
         public static void LoadSaved()
         {
             if (SaveSystem.Instance == null) return;
             current = (Language)SaveSystem.Instance.Data.language;
         }
 
-        // Missing keys return the key itself rather than throwing or
-        // returning an empty string -- a wrong/typo'd key shows up in-game
-        // as visible garbage text instead of silently disappearing or
-        // crashing, which is easier to spot and fix.
+        // 존재하지 않는 키는 예외를 던지거나 빈 문자열을 반환하는 대신
+        // 키 자체를 반환 — 잘못된/오타 키가 게임 내에서 눈에 띄는 쓰레기
+        // 텍스트로 표시되어, 조용히 사라지거나 크래시하는 것보다 발견·수정이 쉬움.
         public static string Get(string key)
         {
             if (!Table.TryGetValue(key, out var entry)) return key;

@@ -3,16 +3,14 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Orchestrates BirdPhysics: feeds it input/dt/scrollX each FixedUpdate,
-    // advances the shared world scroll, and applies the canvas-space result
-    // to this Transform through ScreenSpace. The bird's screen X position is
-    // fixed (reference: bird.startX = W*0.28) -- the WORLD scrolls, not the
-    // bird, so the camera never has to move.
+    // BirdPhysics를 조율: 매 FixedUpdate마다 입력/dt/scrollX를 전달하고,
+    // 공유 월드 스크롤을 전진시키며, canvas-space 결과를 ScreenSpace를 통해
+    // 이 Transform에 적용. 새의 화면 X 위치는 고정(참조: bird.startX = W*0.28) —
+    // 월드가 스크롤하고 새는 고정이라 카메라가 움직일 필요 없음.
     //
-    // Only simulates while GameManager.State == Playing (sits still on the
-    // Start/DayOver screens, matching the reference's idle render). Rebuilds
-    // BirdPhysics against a fresh GroundSampler on every OnRunStart, since
-    // GameManager generates a new terrain seed per run.
+    // GameManager.State == Playing일 때만 시뮬레이션(Start/DayOver 화면에서는
+    // 가만히 있음, 원본의 idle 렌더와 동일). OnRunStart마다 새 GroundSampler에
+    // 맞춰 BirdPhysics를 재구성 — GameManager가 런마다 새 지형 시드를 생성함.
     public class BirdController : MonoBehaviour
     {
         [SerializeField] private float radius = 15f;
@@ -25,7 +23,7 @@ namespace HillyWings
 
         public event Action OnGreatSlideLanding;
         public event Action OnMissedLanding;
-        public event Action OnLaunch; // grounded -> airborne this frame; drives the jump SFX
+        public event Action OnLaunch; // 이 프레임에 지면→공중 전환; 점프 SFX 구동
         // 섬 전환 비행 시작·종료 — IslandFlightController 와 DayCycle 이 구독
         public event Action OnIslandFlightEnd;
 
@@ -34,15 +32,13 @@ namespace HillyWings
         public bool IsDiving => physics.IsDiving;
         public float Speed => physics.Speed;
         public float Radius => radius;
-        // Canvas-space position, for other systems (Collectibles) doing
-        // proximity checks against the bird without reversing the
-        // ScreenSpace conversion off of Transform.position.
+        // Canvas 좌표계 위치 — 다른 시스템(Collectibles)이 Transform.position에서
+        // ScreenSpace 변환을 역으로 계산하지 않고 새와의 근접 판정에 직접 사용.
         public float CanvasX => physics.CanvasX;
         public float CanvasY => physics.CanvasY;
-        // Positive when airborne above the terrain directly below the bird;
-        // 0 (or negative mid-collision-snap) when grounded. Drives CameraZoom.
+        // 새 바로 아래 지면 위에서 공중에 있을 때 양수; 지면 접촉 시 0(또는 충돌 스냅 중 음수). CameraZoom 구동.
         public float HeightAboveGround { get; private set; }
-        // Cumulative seconds spent Airborne this run -- HUD's "airtime:" readout.
+        // 이번 런에서 공중에 있던 누적 시간 — HUD의 "airtime:" 출력.
         public float TotalAirborneTime { get; private set; }
         // Sky Flight 오브 버프 활성 여부 -- CameraZoom이 빠른 줌아웃 전환에 사용.
         public bool IsSkyFlightActive => physics.IsSkyFlightActive;
@@ -60,8 +56,8 @@ namespace HillyWings
             cam = camera;
         }
 
-        // Wired once BirdCollection exists (M6); applies StartSpeedBonus
-        // perk on every ResetForNewRun from then on.
+        // BirdCollection이 생기면(M6) 연결 — 이후 모든 ResetForNewRun에서
+        // StartSpeedBonus Perk를 적용.
         public void SetCollection(BirdCollection collectionRef)
         {
             collection = collectionRef;
@@ -99,17 +95,16 @@ namespace HillyWings
             ApplyTransform();
         }
 
-        // Reference: speed += 120 on island jump.
+        // 참조: 섬 점프 시 speed += 120.
         private void HandleIslandAdvanced(int island) => physics.AddSpeed(120f);
 
-        // Used by speed-coin pickups (M3): reference adds +260.
+        // 스피드 코인 픽업(M3)이 사용: 참조값 +260.
         public void AddSpeedBoost(float amount) => physics.AddSpeed(amount);
 
-        // Sky Flight orb pickup (Collectibles/SkyOrbSpawner.cs): sends the
-        // bird into a real, physically-simulated soar for `duration`
-        // seconds (see BirdPhysics.StartSkyFlight) instead of just forcing
-        // the camera to zoom -- CameraZoom's existing height-based zoom then
-        // follows the bird's actual altitude naturally.
+        // Sky Flight 오브 픽업(Collectibles/SkyOrbSpawner.cs): 카메라 강제
+        // 줌아웃 대신 `duration`초 동안 실제 물리 시뮬레이션 비행 시작
+        // (BirdPhysics.StartSkyFlight 참조) — CameraZoom의 기존 높이 기반
+        // 줌 공식이 병아리의 실제 고도를 자연스럽게 따라감.
         public void StartSkyFlight(float duration, float launchScale = 1f) => physics.StartSkyFlight(duration, launchScale);
 
         // 섬 전환 비행: 더 긴 체공 + IsIslandFlightActive 플래그.
@@ -156,8 +151,8 @@ namespace HillyWings
             if (physics.JustLandedMiss) OnMissedLanding?.Invoke();
             if (physics.JustLaunched) OnLaunch?.Invoke();
 
-            // Use the SAME scrollX that physics.Step() just used -- physics.CanvasY
-            // corresponds to that x, not to gm.ScrollX after AdvanceScroll shifted it.
+            // physics.Step()이 사용한 것과 동일한 scrollX 사용 — physics.CanvasY는
+            // AdvanceScroll 이후 이동된 gm.ScrollX가 아닌 그 x에 대응함.
             float worldBirdX = scrollXBeforeAdvance + physics.CanvasX;
             HeightAboveGround = gm.Ground.GroundY(worldBirdX) - physics.CanvasY;
 

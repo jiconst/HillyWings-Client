@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Coin placement, ported 1:1 from hilly-wings.html's ensureCoins().
-    // Pure data (no MonoBehaviour) -- CoinSpawner owns pooled visuals and
-    // collision, reading this list. Canvas-space convention.
+    // 코인 배치 — hilly-wings.html의 ensureCoins()에서 1:1 이식.
+    // 순수 데이터(MonoBehaviour 없음) — CoinSpawner가 이 목록을 읽어
+    // 풀링 비주얼과 충돌을 담당. canvas 좌표계.
     public class CoinField
     {
         public enum CoinType { Coin, Speed }
@@ -13,7 +13,7 @@ namespace HillyWings
         public struct CoinEntry
         {
             public float WorldX;
-            public float Offset; // height above ground, canvas-space (subtracted from groundY)
+            public float Offset; // 지면 위 높이, canvas-space (groundY에서 뺌)
             public CoinType Type;
             public bool Taken;
         }
@@ -74,10 +74,9 @@ namespace HillyWings
 
                 if (roll < 0.10)
                 {
-                    // Reference offset (60-100) assumed taller hills/higher
-                    // launches than our current tuning reaches -- lowered so
-                    // it's actually catchable mid-flight. Lowered again
-                    // (28-54 -> 14-26) per "언덕에 가급적 붙어 있었으면" feedback.
+                    // 참조 offset(60~100)은 현재 튜닝보다 더 높은 언덕/발사력을 가정 —
+                    // 실제로 먹을 수 있도록 낮춤. "언덕에 가급적 붙어 있었으면" 피드백으로
+                    // 28~54 → 14~26으로 한 번 더 낮춤.
                     entries.Add(new CoinEntry
                     {
                         WorldX = lastCoinX,
@@ -104,7 +103,7 @@ namespace HillyWings
                     }
                     lastCoinX += run * 38f;
                 }
-                // else (roll >= 0.40): a gap, no coins this cycle.
+                // else (roll >= 0.40): 빈 구간, 이 사이클엔 코인 없음.
             }
         }
 

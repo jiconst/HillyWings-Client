@@ -6,37 +6,31 @@ using UnityEngine.Networking;
 
 namespace HillyWings
 {
-    // Thin UnityWebRequest wrapper for the HillyWings-Server backend
-    // (~/src/HillyWings-Server, a separate Python/FastAPI codebase --
-    // see its README for the full API surface). Coroutine-based with
-    // Action<T> callbacks rather than async/await, matching this
-    // codebase's existing event/callback style -- nothing else here uses
-    // C# async, so this doesn't introduce a second async idiom.
+    // HillyWings-Server 백엔드(~/src/HillyWings-Server, 별도 Python/FastAPI
+    // 코드베이스 — 전체 API는 해당 README 참고)를 위한 얇은 UnityWebRequest 래퍼.
+    // async/await 대신 Action<T> 콜백 기반 코루틴 — 이 코드베이스의 기존
+    // 이벤트/콜백 스타일과 일치, C# async를 새로 도입하지 않음.
     //
-    // Every call reports failure through ApiResult.Success == false rather
-    // than throwing. This matters more than usual here: login is optional
-    // (see CLAUDE.md/AuthService), so the game must keep working fully
-    // offline if the server is unreachable -- callers must never assume a
-    // request succeeds.
+    // 모든 호출은 예외 대신 ApiResult.Success == false로 실패를 보고함.
+    // 이 프로젝트에서 특히 중요: 로그인은 선택 사항(CLAUDE.md/AuthService 참고),
+    // 서버에 연결할 수 없어도 게임은 완전 오프라인으로 동작해야 함 —
+    // 호출자는 요청 성공을 가정하면 안 됨.
     public class ApiClient : MonoBehaviour
     {
         [SerializeField] private string baseUrl = "http://localhost:8000";
         [SerializeField] private float timeoutSeconds = 10f;
 
-        // Since this whole project assembles itself at runtime with no
-        // prefabs (see GameBootstrapper), a runtime-added component's
-        // [SerializeField] default is all it would ever get without this --
-        // GameBootstrapper exposes its own apiBaseUrl field (Inspector-
-        // editable, since IT is the one thing placed in the scene by hand)
-        // and forwards it here.
+        // 이 프로젝트 전체가 런타임에 프리팹 없이 조립됨(GameBootstrapper 참고).
+        // 런타임 추가 컴포넌트의 [SerializeField] 기본값은 이 호출 없이는
+        // 그게 전부 — GameBootstrapper가 자체 apiBaseUrl 필드(인스펙터 편집 가능,
+        // 씬에 직접 배치된 유일한 것)를 노출하고 여기에 전달.
         public void Configure(string serverBaseUrl)
         {
             if (!string.IsNullOrEmpty(serverBaseUrl)) baseUrl = serverBaseUrl;
         }
 
-        // Set by AuthService once logged in; sent as a Bearer header on
-        // every subsequent request. Left null/empty for anonymous calls
-        // (signup, login, public rankings).
+        // 로그인 후 AuthService가 설정; 이후 모든 요청에 Bearer 헤더로 전송.
+        // 익명 호출(회원가입, 로그인, 공개 랭킹)에는 null/빈 값으로 둠.
         public string AuthToken { get; set; }
 
         public struct ApiResult<T>
@@ -47,14 +41,12 @@ namespace HillyWings
             public string Error; // server's {"detail": "..."} message when available, else a network-level error
         }
 
-        // FastAPI's error body shape depends on WHERE the error came from:
-        // our own `raise HTTPException(status_code=..., detail="...")` calls
-        // (401/409) send a plain string, but Pydantic's automatic request
-        // validation (422 -- e.g. password too short) sends a LIST of
-        // {"msg": "...", ...} objects instead. JsonUtility can't deserialize
-        // one field as "sometimes a string, sometimes an array", so these
-        // are two separate DTOs -- TryExtractServerErrorDetail picks which
-        // one to try based on the status code.
+        // FastAPI 에러 바디 형태는 에러 발생 위치에 따라 다름:
+        // 직접 `raise HTTPException(status_code=..., detail="...")`(401/409)은
+        // 평문 문자열, Pydantic 자동 요청 검증(422 — 예: 비밀번호 너무 짧음)은
+        // {"msg": "...", ...} 객체 LIST. JsonUtility는 하나의 필드를
+        // "문자열이기도 하고 배열이기도 한" 형태로 역직렬화 못하므로
+        // DTO를 둘로 분리 — TryExtractServerErrorDetail이 상태 코드 기반으로 선택.
         [Serializable]
         private class ErrorDetail
         {
@@ -128,23 +120,20 @@ namespace HillyWings
             catch (Exception e)
             {
                 result.Success = false;
-                result.Error = "Failed to parse server response: " + e.Message;
+                result.Error = "서버 응답 파싱 실패: " + e.Message;
             }
 
             callback?.Invoke(result);
             request.Dispose();
         }
 
-        // FastAPI error responses look like {"detail": "..."} -- surface
-        // that human-readable message when present (e.g. "login_id already
-        // taken") instead of just UnityWebRequest's generic "HTTP/1.1 409
-        // Conflict". 422 is special-cased to the validation-error array shape
-        // (see ValidationErrorDetail comment) -- without this, a plain
-        // "password too short" signup attempt fell through to a useless
-        // generic error instead of telling the player what was actually
-        // wrong, which read as "the server is broken" rather than "fix your
-        // input" (실제 원인: JsonUtility가 배열을 string 필드로 못 읽어서
-        // 조용히 실패 -> request.error로 폴백).
+        // FastAPI 에러 응답은 {"detail": "..."} 형태 — 존재할 경우(예: "login_id
+        // already taken") UnityWebRequest의 일반 "HTTP/1.1 409 Conflict" 대신
+        // 이 사람이 읽을 수 있는 메시지를 노출. 422는 검증 에러 배열 형태로
+        // 특수 처리(ValidationErrorDetail 주석 참고) — 이 없으면 "비밀번호 너무
+        // 짧음" 회원가입 시도가 플레이어에게 실제 원인 대신 무의미한 일반 에러로
+        // 떨어짐("서버 고장"으로 읽힘, 실제 원인: JsonUtility가 배열을 string
+        // 필드로 못 읽어서 조용히 실패 → request.error로 폴백).
         private static string TryExtractServerErrorDetail(UnityWebRequest request)
         {
             string body = request.downloadHandler?.text;

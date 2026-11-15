@@ -3,11 +3,10 @@ using UnityEngine.InputSystem;
 
 namespace HillyWings
 {
-    // Minimal touch/mouse/keyboard input abstraction using the new Input
-    // System package (this project's Active Input Handling is set to
-    // "Input System Package", so legacy UnityEngine.Input is unavailable).
-    // Spacebar is included per spec: desktop testing uses mouse click or
-    // space, mobile uses touch.
+    // New Input System 패키지를 사용하는 최소한의 터치/마우스/키보드 입력 추상화
+    // (이 프로젝트의 Active Input Handling은 "Input System Package"로 설정되어
+    // 레거시 UnityEngine.Input은 사용 불가). 스페이스바 포함(스펙): 데스크톱
+    // 테스트는 마우스 클릭 또는 스페이스, 모바일은 터치.
     public static class InputService
     {
         public static bool IsPointerHeld()
@@ -28,21 +27,19 @@ namespace HillyWings
             return Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
         }
 
-        // Keyboard-only variant of IsPointerDownThisFrame's space-bar branch.
-        // M7: once the start screen's tap-anywhere-to-start became a real
-        // UGUI full-screen button, mouse/touch already reach it through
-        // normal UI click routing -- polling IsPointerDownThisFrame there
-        // too would fire BeginRun() twice for the same click. Space bar has
-        // no UGUI click path, so it still needs to be polled directly.
+        // IsPointerDownThisFrame의 스페이스바 분기만 분리한 키보드 전용 변형.
+        // M7: 시작 화면의 "아무 데나 탭해서 시작"이 실제 UGUI 전화면 버튼이 되면서
+        // 마우스/터치는 이미 일반 UI 클릭 경로를 타므로 — 여기서 IsPointerDownThisFrame도
+        // 함께 폴링하면 같은 클릭으로 BeginRun()이 두 번 호출됨. 스페이스바는
+        // UGUI 클릭 경로가 없어서 여전히 직접 폴링해야 함.
         public static bool IsSpaceDownThisFrame()
         {
             return Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
         }
 
-        // Unity screen space (origin bottom-left, y-up). Used by StartScreen
-        // (M6) to tell a "start the run" tap from a tap on a UI button --
-        // OnGUI's Rect space is y-down, so callers need
-        // (pos.x, Screen.height - pos.y) to compare against a GUI Rect.
+        // Unity 화면 공간(원점 좌하단, y-up). StartScreen(M6)에서 "런 시작" 탭과
+        // UI 버튼 탭을 구분하는 데 사용 — OnGUI의 Rect 공간은 y-down이므로
+        // GUI Rect와 비교할 때 호출자가 (pos.x, Screen.height - pos.y)로 변환 필요.
         public static Vector2 PointerPosition()
         {
             if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)

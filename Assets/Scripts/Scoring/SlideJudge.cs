@@ -3,10 +3,9 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Listens to BirdController's landing events and turns them into streak/
-    // score/fever decisions. Reference: holdWasDownhill landing -> streak++,
-    // base score 10*(mult/10), streak>=3 triggers/extends fever; a landing
-    // without a dive resets the streak and ends fever immediately.
+    // BirdController의 착지 이벤트를 듣고 스트릭/점수/Fever 결정으로 변환.
+    // 참조: holdWasDownhill 착지 → streak++, 기본 점수 10*(mult/10),
+    // streak>=3 Fever 발동/연장; 다이브 없는 착지는 스트릭 리셋 및 Fever 즉시 종료.
     public class SlideJudge : MonoBehaviour
     {
         [SerializeField] private int feverTriggerStreak = 3;
@@ -15,8 +14,8 @@ namespace HillyWings
         public int SlideStreak { get; private set; }
         public int TotalSlides { get; private set; }
 
-        public event Action<int, int> OnGreatSlide; // current streak count, score gained this slide
-        public event Action OnStreakBroken; // landed without diving; streak was reset
+        public event Action<int, int> OnGreatSlide; // 현재 스트릭 수, 이번 슬라이드 획득 점수
+        public event Action OnStreakBroken; // 다이브 없이 착지; 스트릭 리셋됨
 
         private BirdController bird;
         private FeverSystem fever;
@@ -30,7 +29,7 @@ namespace HillyWings
             bird.OnMissedLanding += HandleMiss;
         }
 
-        // Wired once BirdCollection exists (M6); applies SlideScoreBonus perk.
+        // BirdCollection이 생기면(M6) 연결 — SlideScoreBonus Perk 적용.
         public void SetCollection(BirdCollection collectionRef) => collection = collectionRef;
 
         private void Start()

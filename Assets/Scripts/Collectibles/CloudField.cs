@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Cloud placement, ported from hilly-wings.html's ensureClouds(). Clouds
-    // sit at a fixed canvas-Y band (not tied to ground height). Pure data --
-    // CloudSpawner owns pooled visuals and collision. Canvas-space convention.
+    // 구름 배치 — hilly-wings.html의 ensureClouds()에서 이식.
+    // 구름은 고정된 canvas-Y 밴드에 위치한다(지면 높이와 무관).
+    // 순수 데이터 — CloudSpawner가 풀링 비주얼과 충돌을 담당. canvas 좌표계.
     public class CloudField
     {
         public struct CloudEntry

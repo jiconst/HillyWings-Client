@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Owns fever's timer/multiplier state only -- it doesn't know WHEN fever
-    // should start (that's SlideJudge's call, based on streak). Reference:
-    // 5s base, +2.5s per great slide while active, capped at 20s, x2 score.
+    // Fever의 타이머/배수 상태만 소유 — 언제 Fever가 시작돼야 하는지는 모름
+    // (그건 SlideJudge가 스트릭 기반으로 결정). 참조: 5초 기본, 활성 중 Great
+    // Slide마다 +2.5초, 최대 20초, 점수 2배.
     public class FeverSystem : MonoBehaviour
     {
         [SerializeField] private float baseDuration = 5f;
@@ -17,8 +17,7 @@ namespace HillyWings
         public float TimeRemaining { get; private set; }
         public float Multiplier => IsActive ? multiplierWhenActive : 1f;
 
-        // Longest single fever activation this run, for the Day Over stats
-        // screen (reference: "LONGEST FEVER").
+        // 이번 런에서 단일 Fever 활성 최장 시간 — Day Over 통계 화면용(참조: "LONGEST FEVER").
         public float LongestDuration { get; private set; }
         private float sessionElapsed;
 
@@ -27,9 +26,8 @@ namespace HillyWings
 
         private BirdCollection collection;
 
-        // Wired once BirdCollection exists (M6); applies FeverDurationBonus
-        // perk to both the base duration and the cap (otherwise the bonus
-        // would just be wasted once a long fever chain hits maxDuration).
+        // BirdCollection이 생기면(M6) 연결 — FeverDurationBonus Perk를 기본 지속시간과
+        // 상한 양쪽에 적용(그래야 긴 Fever 체인이 maxDuration에 닿아도 보너스가 낭비 안 됨).
         public void SetCollection(BirdCollection collectionRef) => collection = collectionRef;
 
         private float PerkBonus => collection != null && collection.SelectedBird.Perk == PerkType.FeverDurationBonus

@@ -3,17 +3,14 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Owns run-wide shared state that terrain, physics, and scoring all
-    // read/advance: how far the world has scrolled, which island we're on,
-    // and the reference viewport height the ported formulas are tuned
-    // against. Singleton per project convention (GameManager/ScoreManager/
-    // SaveSystem only).
+    // 지형/물리/점수 모두가 읽고 전진시키는 런 전반 공유 상태를 소유: 월드가 얼마나
+    // 스크롤됐는지, 어느 섬인지, 이식된 수식이 튜닝된 기준 뷰포트 높이.
+    // 프로젝트 규칙에 따라 싱글톤(GameManager/ScoreManager/SaveSystem만 허용).
     //
-    // Also owns the Start/Playing/DayOver state machine (M4). BeginRun()
-    // resets scroll/island and generates a fresh terrain seed, then fires
-    // OnRunStart -- every other system (bird, score, streak, fever, coins,
-    // clouds) subscribes to that event to reset itself. GameManager doesn't
-    // know any of their details; it just broadcasts.
+    // Start/Playing/DayOver 상태 머신도 소유(M4). BeginRun()이 스크롤/섬을 리셋하고
+    // 새 지형 시드를 생성한 뒤 OnRunStart를 발생 — 다른 모든 시스템(새, 점수, 스트릭,
+    // Fever, 코인, 구름)은 이 이벤트를 구독해서 자체 리셋. GameManager는 그 세부를
+    // 전혀 모름; 그냥 브로드캐스트만 함.
     public class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
@@ -27,9 +24,8 @@ namespace HillyWings
         public float ViewHeight => viewHeight;
         public float ScrollX { get; private set; }
         public int Island { get; private set; } = 1;
-        // NestBonus (M5): permanent +N to the starting multiplier, earned by
-        // completing all 3 Nest Multiplier objectives in a run. GameManager
-        // just holds the number -- NestMultiplier owns the why/persistence.
+        // NestBonus(M5): 런에서 Nest Multiplier 목표 3개 완료 시 획득하는 시작 배수 영구 +N.
+        // GameManager는 숫자만 보관 — NestMultiplier가 이유/저장을 소유.
         public int NestBonus { get; set; }
         public int Multiplier => 10 + NestBonus + (Island - 1) * 2;
         public GameState State { get; private set; } = GameState.Start;
@@ -41,17 +37,15 @@ namespace HillyWings
         // Island가 올라가는 바로 그 조건) 레벨업. HUD의 "남은 거리" 표시가 읽음.
         public float IslandRemainingDistance => IslandLength - islandDistance;
 
-        // Single shared terrain instance -- TerrainGenerator and BirdPhysics
-        // both query this so the rendered hill and the physics ground line
-        // never disagree (see the earlier island-desync bug for why this
-        // matters).
+        // 단일 공유 지형 인스턴스 — TerrainGenerator와 BirdPhysics 양쪽이 조회하여
+        // 화면 언덕과 물리 지면선이 절대 어긋나지 않음(이전 섬 비동기 버그 참조).
         public GroundSampler Ground { get; private set; }
 
         public event Action<int> OnIslandAdvanced;
         public event Action OnRunStart;
-        // Fired once when the day-length timer runs out, before State
-        // becomes DayOver -- all of that run's stats are still live at this
-        // point. NestMultiplier/CoinWallet hook run-end bookkeeping here.
+        // 낮 타이머 만료 시 한 번 발생, State가 DayOver가 되기 전 —
+        // 그 런의 모든 통계가 아직 살아있음. NestMultiplier/CoinWallet이
+        // 런 종료 정산을 여기에 걸어둠.
         public event Action OnRunEnd;
 
         private float islandDistance;
@@ -86,14 +80,14 @@ namespace HillyWings
             OnRunStart?.Invoke();
         }
 
-        // Called by DayCycle when the day-length timer runs out.
+        // 낮 타이머가 다 됐을 때 DayCycle이 호출.
         public void EndRun()
         {
             OnRunEnd?.Invoke();
             State = GameState.DayOver;
         }
 
-        // Called by DayOverScreen ("홈").
+        // DayOverScreen("홈")이 호출.
         public void ReturnToStart()
         {
             State = GameState.Start;

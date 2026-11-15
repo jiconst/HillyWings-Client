@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Pooled coin visuals + pickup detection. No per-coin Instantiate/Destroy
-    // -- a fixed pool of SpriteRenderers is repositioned onto whichever
-    // CoinField entries are currently visible and untaken.
+    // 풀링된 코인 비주얼 + 픽업 감지. 코인마다 Instantiate/Destroy 없음
+    // -- 고정 크기 SpriteRenderer 풀을 현재 화면에 보이는 미수집
+    // CoinField 항목 위치로 재배치하는 방식.
     public class CoinSpawner : MonoBehaviour
     {
         [SerializeField] private int poolSize = 48;
@@ -14,8 +14,8 @@ namespace HillyWings
         [SerializeField] private float coinScore = 3f;
 
         public event Action<Vector3, string, Color> OnPickupPopup;
-        // Clean domain events (no visual payload) for systems that just need
-        // to count pickups -- DailyMissions, future stats.
+        // 순수 도메인 이벤트(비주얼 페이로드 없음) — 픽업 횟수만
+        // 필요한 시스템(DailyMissions, 통계 등)용.
         public event Action OnCoinCollected;
         public event Action OnSpeedCoinCollected;
 
@@ -37,7 +37,7 @@ namespace HillyWings
             field = new CoinField(seed, GameManager.Instance.ScrollX);
         }
 
-        // Wired once BirdCollection exists (M6); applies CoinMagnet perk.
+        // BirdCollection이 생기면(M6) 연결 — CoinMagnet Perk 적용.
         public void SetCollection(BirdCollection collectionRef) => collection = collectionRef;
 
         private float EffectivePickupRadius => collection != null && collection.SelectedBird.Perk == PerkType.CoinMagnet
@@ -82,8 +82,8 @@ namespace HillyWings
         private void LateUpdate()
         {
             var gm = GameManager.Instance;
-            // Zoom-aware bounds (see ScreenSpace.LeftEdgeCanvasX comment) --
-            // CameraZoom (M7) can widen the visible range beyond baseline.
+            // 줌 반영 경계(ScreenSpace.LeftEdgeCanvasX 주석 참조) —
+            // CameraZoom(M7)이 기본 범위보다 가시 영역을 넓힐 수 있다.
             float leftEdge = ScreenSpace.LeftEdgeCanvasX(gm.ViewHeight, cam.aspect, cam.orthographicSize);
             float rightEdge = ScreenSpace.RightEdgeCanvasX(gm.ViewHeight, cam.aspect, cam.orthographicSize);
             field.EnsureCoverage(gm.ScrollX + rightEdge + (rightEdge - leftEdge) * 0.2f);

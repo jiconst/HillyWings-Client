@@ -2,13 +2,11 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Random "adjective + chick + number" nickname (e.g. "용감한 병아리123" /
-    // "BraveChick123"), generated fresh for every new player and whenever
-    // the player hits "reroll" on the start screen. Word lists are picked
-    // from whichever language is active AT GENERATION TIME
-    // (Localization.Current) -- the nickname itself doesn't change if the
-    // player later switches languages (it's an identity, not UI text), only
-    // an explicit reroll or manual edit changes it.
+    // "형용사 + 병아리 + 숫자" 형식의 무작위 닉네임 (예: "용감한 병아리123" /
+    // "BraveChick123"). 신규 플레이어마다, 그리고 시작 화면에서 "리롤" 할 때마다
+    // 새로 생성. 단어 목록은 생성 시점의 언어(Localization.Current)를 따름 —
+    // 이후 플레이어가 언어를 바꿔도 닉네임은 변하지 않음(ID이지 UI 텍스트가
+    // 아님). 명시적 리롤 또는 수동 편집으로만 변경.
     public static class NicknameGenerator
     {
         private static readonly string[] KoreanAdjectives =

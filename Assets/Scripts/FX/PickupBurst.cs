@@ -2,10 +2,9 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // One shared, reusable Unity ParticleSystem for all pickup bursts
-    // (coin/speed/cloud). Emission is manual (Burst()) rather than looping,
-    // so there's no per-pickup Instantiate/Destroy -- the particle system
-    // itself is Unity's own pooled emission buffer.
+    // 모든 픽업 버스트(코인/스피드/구름)에 공유되는 단일 재사용 가능 ParticleSystem.
+    // 발생은 수동(Burst()) 방식으로 루프가 아님 — 픽업마다 Instantiate/Destroy 없음,
+    // 파티클 시스템 자체가 Unity의 풀링 발생 버퍼를 사용.
     public class PickupBurst : MonoBehaviour
     {
         [SerializeField] private float startLifetime = 0.5f;
@@ -28,7 +27,7 @@ namespace HillyWings
             main.gravityModifier = 0.6f;
 
             var emission = ps.emission;
-            emission.enabled = false; // Burst() calls Emit() manually
+            emission.enabled = false; // Burst()가 수동으로 Emit() 호출
 
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Circle;

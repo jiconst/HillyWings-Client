@@ -3,12 +3,11 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Spec: 3 missions/day, 100 coins each, reset when DateTime.Today
-    // changes. Progress persists across runs AND app restarts within the
-    // same day (SaveSystem.Data), unlike NestMultiplier which is scoped to
-    // a single run. Missions are picked once per day (seeded by the date
-    // string so re-launching the app the same day doesn't reroll them) and
-    // tracked by subscribing to the same gameplay events other systems fire.
+    // 스펙: 하루 미션 3개, 완료 시 각 100코인, DateTime.Today가 바뀌면 리셋.
+    // 진행 상황은 같은 날 여러 런 및 앱 재시작에 걸쳐 유지(SaveSystem.Data) —
+    // 런 하나에 국한되는 NestMultiplier와 다름. 미션은 하루에 한 번만 뽑힘
+    // (날짜 문자열을 시드로 써서 같은 날 앱 재시작 시 같은 미션이 나옴) —
+    // 다른 시스템이 발생시키는 게임플레이 이벤트를 구독해서 진행 추적.
     public class DailyMissions : MonoBehaviour
     {
         private const int MissionCount = 3;
@@ -53,8 +52,7 @@ namespace HillyWings
                 return;
             }
 
-            // New day (or first run ever): reroll, seeded by the date so
-            // re-launching the app the same day gives the same 3 missions.
+            // 새 날(또는 최초 실행): 리롤. 날짜로 시드 고정 — 같은 날 앱 재시작해도 같은 미션 3개.
             var rng = new System.Random(today.GetHashCode());
             var pool = (MissionDefinition[])MissionPool.Daily.Clone();
             for (int i = pool.Length - 1; i > 0; i--)

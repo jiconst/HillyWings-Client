@@ -2,12 +2,11 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Every SFX/BGM clip in this game is synthesized at runtime (sine waves
-    // + simple attack/release envelopes) -- consistent with the project's
-    // "everything code-generated, zero imported assets" approach used for
-    // every sprite so far. These are simple beeps/chimes/sweeps, not real
-    // sound design; swap in composed audio files later by changing what
-    // AudioManager assigns to each AudioSource.
+    // 게임 내 모든 SFX/BGM 클립은 런타임에 합성(사인파 + 단순 어택/릴리즈 엔벨로프) —
+    // 지금까지 스프라이트에서도 사용한 "에셋 없이 코드로 전부 생성" 원칙과 일치한다.
+    // 단순한 삐 소리/차임/스윕이며 진정한 사운드 디자인이 아니므로,
+    // 나중에 AudioManager에서 AudioSource에 할당하는 클립을 교체하는 방식으로
+    // 작곡된 오디오 파일로 대체하면 된다.
     public static class ProceduralAudio
     {
         private const int SampleRate = 44100;
@@ -26,7 +25,7 @@ namespace HillyWings
             return Build(name, data);
         }
 
-        // Short sequence of notes played back to back -- coin/great-slide/fever chimes.
+        // 연속으로 재생되는 짧은 음 시퀀스 — 코인/그레이트슬라이드/피버 차임.
         public static AudioClip Chime(string name, float[] frequencies, float noteDuration, float volume)
         {
             int samplesPerNote = Mathf.Max(1, Mathf.CeilToInt(SampleRate * noteDuration));
@@ -44,7 +43,7 @@ namespace HillyWings
             return Build(name, data);
         }
 
-        // Frequency sweep (rises if endFreq > startFreq) -- launch whoosh, speed boost.
+        // 주파수 스윕(endFreq > startFreq면 상승) — 발사 휙 소리, 속도 부스트.
         public static AudioClip Sweep(string name, float startFreq, float endFreq, float duration, float volume)
         {
             int samples = Mathf.Max(1, Mathf.CeilToInt(SampleRate * duration));
@@ -61,7 +60,7 @@ namespace HillyWings
             return Build(name, data);
         }
 
-        // Short white-noise burst -- neutral UI click.
+        // 짧은 화이트노이즈 버스트 — 중립적인 UI 클릭음.
         public static AudioClip NoiseBurst(string name, float duration, float volume)
         {
             int samples = Mathf.Max(1, Mathf.CeilToInt(SampleRate * duration));
@@ -257,8 +256,8 @@ namespace HillyWings
             return Build(name, data);
         }
 
-        // Two-layer sine pad -- 이전 placeholder BGM. GameBGM으로 교체됨.
-        // API는 AudioManager 외부 참조가 없어서 그대로 유지하지만 실제로는 안 쓰임.
+        // 2레이어 사인 패드 — 이전 임시 BGM. GameBGM으로 교체됨.
+        // AudioManager 외부에서 참조하는 곳이 없어 API는 그대로 두지만 실제로는 사용하지 않음.
         public static AudioClip Pad(string name, float freq1, float freq2, float duration, float volume)
         {
             int samples = Mathf.Max(1, Mathf.CeilToInt(SampleRate * duration));

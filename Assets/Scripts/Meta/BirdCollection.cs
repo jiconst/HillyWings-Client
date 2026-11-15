@@ -5,11 +5,10 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Owned birds + which one is selected, persisted through
-    // SaveSystem.Data.ownedBirdIds/selectedBirdId. Everyone starts owning
-    // just the default (free) bird. Not a singleton -- other systems
-    // (BirdVisual, BirdController, SlideJudge, FeverSystem, CoinSpawner) get
-    // it via Configure so they can read the selected bird's perk.
+    // 보유 새 + 선택된 새, SaveSystem.Data.ownedBirdIds/selectedBirdId로 저장.
+    // 모든 사람은 기본(무료) 새만 보유하고 시작. 싱글톤 아님 — 다른 시스템
+    // (BirdVisual, BirdController, SlideJudge, FeverSystem, CoinSpawner)이
+    // Configure를 통해 참조를 받아 선택된 새의 Perk를 읽음.
     public class BirdCollection : MonoBehaviour
     {
         public IReadOnlyList<string> OwnedBirdIds { get; private set; } = new List<string>();
@@ -54,8 +53,7 @@ namespace HillyWings
             OnSelectionChanged?.Invoke();
         }
 
-        // Returns the hatched bird, or null if funds are short or every bird
-        // is already owned (egg cost isn't spent in that case).
+        // 부화한 새 반환. 코인 부족 또는 모든 새 보유 시 null (이 경우 알 비용 소모 안 됨).
         public BirdDefinition? BuyEgg()
         {
             var unowned = BirdPool.All.Where(b => !IsOwned(b.Id)).ToArray();

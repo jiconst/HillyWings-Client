@@ -2,41 +2,39 @@ using System;
 
 namespace HillyWings
 {
-    // JsonUtility-serializable save blob (Application.persistentDataPath).
-    // Best score is deliberately NOT here -- it stays in PlayerPrefs (M4,
-    // SaveSystem.BestScore) per spec ("PlayerPrefs는 최고점수만").
+    // JsonUtility 직렬화 저장 데이터 (Application.persistentDataPath).
+    // 최고 점수는 의도적으로 여기 없음 — 스펙("PlayerPrefs는 최고점수만")에 따라
+    // PlayerPrefs에 유지(M4, SaveSystem.BestScore).
     [Serializable]
     public class SaveData
     {
         public int coins;
         public int nestMultiplierBonus;
 
-        // "yyyy-MM-dd"; missions re-roll and progress resets when this
-        // no longer matches DateTime.Today.
+        // "yyyy-MM-dd"; DateTime.Today와 더 이상 일치하지 않으면 미션 리롤 + 진행 리셋.
         public string dailyMissionDate = "";
-        public int[] dailyMissionTypes = new int[0]; // MissionType cast to int
+        public int[] dailyMissionTypes = new int[0]; // MissionType를 int로 캐스트
         public int[] dailyMissionProgress = new int[0];
         public bool[] dailyMissionCompleted = new bool[0];
 
-        // M6: bird collection.
+        // M6: 새 컬렉션.
         public string[] ownedBirdIds = new string[0];
         public string selectedBirdId = "";
 
-        // M6: local leaderboard/stats.
-        public int[] topScores = new int[0]; // sorted desc, capped at 10
+        // M6: 로컬 리더보드/통계.
+        public int[] topScores = new int[0]; // 내림차순 정렬, 최대 10개
         public int totalSlidesAllTime;
-        public int totalRuns; // "총 비행일 수" -- one completed run = one day flown
+        public int totalRuns; // "총 비행일 수" — 완료된 런 하나 = 하루 비행
 
-        // Localization/nickname feature.
-        public int language; // Language enum cast to int; 0 = Korean (default)
+        // 현지화/닉네임 기능.
+        public int language; // Language enum을 int로 캐스트; 0 = 한국어(기본값)
         public string nickname = "";
 
-        // Online account (HillyWings-Server) -- JWT access token from a
-        // previous login/signup, re-validated against GET /auth/me on
-        // startup (see AuthService.ValidateStoredToken). Empty means
-        // logged out. Plain JSON on disk is NOT secure storage; acceptable
-        // for this hobby project's threat model, flagged as a future
-        // hardening item (Keychain/Keystore) if it ever matters.
+        // 온라인 계정(HillyWings-Server) — 이전 로그인/회원가입의 JWT 액세스 토큰.
+        // 시작 시 GET /auth/me로 재검증(AuthService.ValidateStoredToken 참고).
+        // 빈 문자열이면 로그아웃 상태. 디스크의 평문 JSON은 보안 저장소가 아님;
+        // 이 취미 프로젝트의 위협 모델에서는 허용 가능하나, 필요 시 향후
+        // 강화 항목(Keychain/Keystore)으로 표시.
         public string authToken = "";
 
         // 사운드 설정 (설정 화면). 기본값은 AudioManager의 기존 SerializeField

@@ -3,21 +3,17 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Pooled green "Sky Flight" orb visuals + pickup detection, same
-    // pooled-SpriteRenderer pattern as CoinSpawner/CloudSpawner. On pickup,
-    // sends the bird into a real, physically-simulated soar for a few
-    // seconds (BirdController.StartSkyFlight -> BirdPhysics.StartSkyFlight)
-    // so the run genuinely flies high above the clouds -- CameraZoom needs
-    // no special-casing for this, it just zooms out for the bird's actual
-    // altitude the same way it would for any other high flight.
+    // 풀링된 녹색 "Sky Flight" 오브 비주얼 + 픽업 감지.
+    // CoinSpawner/CloudSpawner와 동일한 풀링 SpriteRenderer 패턴.
+    // 픽업 시 실제 물리 기반 비행으로 전환(BirdController.StartSkyFlight →
+    // BirdPhysics.StartSkyFlight) — 구름 위를 실제로 날아가게 되며,
+    // CameraZoom은 별도 처리 없이 병아리의 실제 고도를 기준으로 자동 줌아웃.
     //
-    // Placement (SkyOrbField) is a simple random test build for now -- per
-    // feedback, spacing/height/rarity get a real rebalancing pass later
-    // once the buff itself is confirmed fun; this spawner doesn't encode
-    // any tuning assumptions beyond "read whatever SkyOrbField hands back".
-    // Height above ground is recomputed from the CURRENT GroundY(worldX)
-    // every frame here (not stored in the field), same as CoinSpawner does
-    // for the blue speed coin -- see CheckPickups/RenderVisible.
+    // 배치(SkyOrbField)는 현재 단순 랜덤 테스트 빌드 — 피드백에 따라 간격/
+    // 높이/희소성은 버프 자체가 재미있다고 확인된 뒤 본격 리밸런싱 예정.
+    // 이 스포너는 "SkyOrbField가 주는 대로 읽는다"는 것 외에 튜닝 가정 없음.
+    // 지면 위 높이는 매 프레임 현재 GroundY(worldX)로 재계산(필드에 저장 안 함) —
+    // CoinSpawner가 파란 스피드 코인에 하는 것과 동일. CheckPickups/RenderVisible 참조.
     public class SkyOrbSpawner : MonoBehaviour
     {
         [SerializeField] private int poolSize = 8;
@@ -28,8 +24,8 @@ namespace HillyWings
         [SerializeField] private float skyFlightLaunchScale = 0.6f;
 
         public event Action<Vector3, string, Color> OnPickupPopup;
-        // Clean domain event (no visual payload) for HUD's pickup-count box --
-        // same pattern as CoinSpawner's OnCoinCollected/OnSpeedCoinCollected.
+        // 순수 도메인 이벤트(비주얼 페이로드 없음) — HUD 픽업 카운트 박스용.
+        // CoinSpawner의 OnCoinCollected/OnSpeedCoinCollected와 동일한 패턴.
         public event Action OnOrbCollected;
 
         private static readonly Color OrbColor = new Color(0.3f, 0.9f, 0.45f);

@@ -4,11 +4,11 @@ using UnityEngine.UI;
 
 namespace HillyWings
 {
-    // Small set of runtime-construction helpers so UI screens don't each
-    // repeat Canvas/TMP/Image boilerplate. Positioning mirrors the old
-    // OnGUI `new Rect(x, y, w, h)` convention on purpose (x/y measured from
-    // the TOP-LEFT, y growing down) so porting each OnGUI call site was a
-    // close-to-mechanical translation instead of a layout redesign.
+    // UI 화면이 Canvas/TMP/Image 보일러플레이트를 각자 반복하지 않도록
+    // 런타임 구성 헬퍼 소집합. 위치 지정은 의도적으로 옛 OnGUI
+    // `new Rect(x, y, w, h)` 관례(좌상단 원점, y 아래로 증가)를 그대로 모방 —
+    // 각 OnGUI 호출 지점 포팅이 레이아웃 재설계가 아니라 거의 기계적인
+    // 치환에 가깝게 되도록.
     public static class UIFactory
     {
         private static Sprite whiteSprite;
@@ -61,7 +61,7 @@ namespace HillyWings
             return rt;
         }
 
-        // Top-left origin, matches `new Rect(x, y, w, h)` from OnGUI exactly.
+        // 좌상단 원점, OnGUI의 `new Rect(x, y, w, h)`와 정확히 일치.
         public static void SetTopLeft(RectTransform rt, float x, float y, float w, float h)
         {
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
@@ -70,10 +70,9 @@ namespace HillyWings
             rt.sizeDelta = new Vector2(w, h);
         }
 
-        // Center-pivoted but still positioned/sized like a top-left Rect --
-        // used wherever the old OnGUI code centered something itself (e.g.
-        // pulsing the Fever badge around its own middle, or toasts that
-        // rise/fade in place).
+        // 중앙 피봇이지만 위치/크기는 좌상단 Rect처럼 — 기존 OnGUI에서 직접
+        // 중앙 정렬했던 곳(예: Fever 배지 자체 중심 기준 펄싱, 제자리
+        // 상승/페이드 토스트)에 사용.
         public static void SetTopLeftCentered(RectTransform rt, float x, float y, float w, float h)
         {
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
@@ -142,11 +141,10 @@ namespace HillyWings
             return btn;
         }
 
-        // Minimal runtime TMP_InputField: background Image + a masked
-        // "Text Area" holding the actual TMP_Text the input field types
-        // into. This is the standard TMP_InputField hierarchy (Editor's
-        // "Create > UI > Input Field - TextMeshPro" builds the same shape),
-        // just assembled by hand since everything here is code-driven.
+        // 최소한의 런타임 TMP_InputField: 배경 Image + 실제 입력이 들어가는
+        // TMP_Text를 담는 마스크된 "Text Area". 이것이 표준 TMP_InputField 계층
+        // (에디터의 "Create > UI > Input Field - TextMeshPro"도 같은 구조 생성) —
+        // 여기서는 모든 것이 코드 주도이므로 수작업으로 조립.
         public static TMP_InputField CreateInputField(Transform parent, string name, int fontSize, Color textColor, int characterLimit = 0, bool password = false)
         {
             var rt = CreateChild(parent, name);

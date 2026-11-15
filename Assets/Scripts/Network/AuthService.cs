@@ -3,22 +3,19 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Wraps HillyWings-Server's /auth/* endpoints. Not a singleton (only
-    // GameManager/ScoreManager/SaveSystem are, per this project's
-    // convention) -- GameBootstrapper creates and wires it like
-    // CoinWallet/BirdCollection.
+    // HillyWings-Server의 /auth/* 엔드포인트 래퍼. 싱글톤 아님(프로젝트 관례상
+    // GameManager/ScoreManager/SaveSystem만 허용) — GameBootstrapper가
+    // CoinWallet/BirdCollection처럼 만들고 연결.
     //
-    // Login is entirely OPTIONAL -- the offline game (local PlayerProfile
-    // nickname, local save, local leaderboard) works exactly as before
-    // regardless of whether this ever succeeds. Every method reports
-    // failure through a callback/event instead of throwing, and a failed
-    // or missing server connection just leaves IsLoggedIn false; nothing
-    // here may block startup or gameplay.
+    // 로그인은 완전히 선택 사항 — 오프라인 게임(로컬 PlayerProfile 닉네임,
+    // 로컬 저장, 로컬 리더보드)은 로그인 성공 여부와 무관하게 정상 동작.
+    // 모든 메서드는 예외 대신 콜백/이벤트로 실패를 보고하며, 서버 연결
+    // 실패 또는 없음은 그냥 IsLoggedIn을 false로 남김 — 시작 또는 게임플레이를
+    // 절대 막으면 안 됨.
     //
-    // The nickname this service tracks (ServerNickname) is the server's
-    // unique account nickname -- a separate concept from the local
-    // PlayerProfile nickname (Meta/PlayerProfile.cs). They are
-    // intentionally not merged; see CLAUDE.md.
+    // 이 서비스가 추적하는 닉네임(ServerNickname)은 서버의 고유 계정 닉네임 —
+    // 로컬 PlayerProfile 닉네임(Meta/PlayerProfile.cs)과 별개 개념.
+    // 의도적으로 병합하지 않음; CLAUDE.md 참고.
     public class AuthService : MonoBehaviour
     {
         private ApiClient api;
@@ -42,7 +39,7 @@ namespace HillyWings
 
         public event Action OnLoggedIn;
         public event Action OnLoggedOut;
-        public event Action<string> OnAuthError; // human-readable message
+        public event Action<string> OnAuthError; // 사람이 읽을 수 있는 메시지
         public event Action OnNicknameChanged; // ServerNickname 값이 바뀔 때마다(로그인/회원가입 포함) — PlayerProfile.OnNicknameChanged와 같은 패턴
         public event Action OnLevelChanged;     // ServerLevel 값이 바뀔 때마다(로그인/검증/동기화 포함)
         public event Action OnCoinsChanged;     // ServerCoins 값이 바뀔 때마다
@@ -62,10 +59,9 @@ namespace HillyWings
             api.Post<TokenResponse>("/auth/login", new LoginRequest { login_id = loginId, password = password }, HandleTokenResult);
         }
 
-        // Called once at startup with a token from a previous session
-        // (SaveData.authToken). Validates it against the server; an
-        // expired/invalid token or an unreachable server both just leave
-        // the player logged out -- see GameBootstrapper.
+        // 시작 시 이전 세션 토큰(SaveData.authToken)으로 한 번 호출.
+        // 서버에 대해 검증; 만료/유효하지 않은 토큰 또는 연결 불가 서버 모두
+        // 그냥 플레이어를 로그아웃 상태로 둠 — GameBootstrapper 참고.
         public void ValidateStoredToken(string token)
         {
             if (string.IsNullOrEmpty(token)) return;
@@ -194,7 +190,7 @@ namespace HillyWings
 
         private void ReportError(string error)
         {
-            LastError = string.IsNullOrEmpty(error) ? "Network error" : error;
+            LastError = string.IsNullOrEmpty(error) ? "네트워크 오류" : error;
             OnAuthError?.Invoke(LastError);
         }
 

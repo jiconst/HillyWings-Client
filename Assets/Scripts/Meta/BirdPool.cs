@@ -2,16 +2,16 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Plain C# data, not ScriptableObject assets -- same reasoning as
-    // MissionPool (M5): this project stays fully code-driven with zero
-    // manual Editor authoring, and hand-written .asset YAML would be fragile.
+    // 순수 C# 데이터, ScriptableObject 에셋 아님 — MissionPool(M5)과 같은 이유:
+    // 이 프로젝트는 수동 에디터 작업 없이 완전 코드 주도로 유지하고,
+    // 손으로 작성한 .asset YAML은 깨지기 쉬움.
     public enum PerkType
     {
         None,
-        SlideScoreBonus,    // +% score on every Great Slide
-        FeverDurationBonus, // +seconds to Fever's base/extend duration
-        CoinMagnet,         // +radius on coin pickup detection
-        StartSpeedBonus     // +speed at the start of every run
+        SlideScoreBonus,    // 모든 Great Slide 점수 +%
+        FeverDurationBonus, // Fever 기본/연장 지속시간 +초
+        CoinMagnet,         // 코인 픽업 감지 반경 +
+        StartSpeedBonus     // 모든 런 시작 속도 +
     }
 
     public struct BirdDefinition
@@ -23,7 +23,7 @@ namespace HillyWings
         public PerkType Perk;
         public float PerkValue;
 
-        // Localized at read time, same reasoning as MissionDefinition.Description.
+        // 읽는 시점에 현지화 — MissionDefinition.Description과 같은 이유.
         public string Name => Localization.Get($"bird.{Id}");
 
         public string PerkDescription => Perk == PerkType.None

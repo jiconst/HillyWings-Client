@@ -3,18 +3,14 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Holds the player's local display nickname, persisted through
-    // SaveSystem.Data.nickname. Not a singleton (only GameManager/
-    // ScoreManager/SaveSystem are, per project convention) -- StartScreen
-    // gets it via Configure. First run auto-generates one via
-    // NicknameGenerator; after that it only changes via explicit reroll or
-    // manual edit on the start screen.
+    // 플레이어 로컬 닉네임 보유, SaveSystem.Data.nickname으로 저장.
+    // 싱글톤 아님(프로젝트 관례상 GameManager/ScoreManager/SaveSystem만 허용) —
+    // StartScreen이 Configure를 통해 참조. 최초 실행 시 NicknameGenerator로
+    // 자동 생성; 이후 시작 화면에서 명시적 리롤 또는 수동 편집으로만 변경.
     //
-    // Scope decision: the nickname is shown on the start screen but is NOT
-    // attached to individual Leaderboard rows -- the local Top 10 is all
-    // this same single player's runs, so tagging every row with the same
-    // name would add no information. If this ever grows into a shared/
-    // online leaderboard, that's the point to revisit.
+    // 범위 결정: 닉네임은 시작 화면에 표시하지만 개별 리더보드 행에는 붙이지 않음 —
+    // 로컬 Top 10은 모두 같은 단일 플레이어 런이라 모든 행에 같은 이름을 붙여도
+    // 정보가 없음. 공유/온라인 리더보드로 발전하면 그때 재검토.
     public class PlayerProfile : MonoBehaviour
     {
         public string Nickname { get; private set; } = "";
@@ -41,8 +37,8 @@ namespace HillyWings
             OnNicknameChanged?.Invoke();
         }
 
-        // Trims and length-caps so a runaway paste can't blow out the UI
-        // layout; empty input is ignored rather than allowing a blank name.
+        // 공백 제거 및 길이 제한 — 무분별한 붙여넣기로 UI 레이아웃이 무너지지 않도록.
+        // 빈 입력은 빈 이름을 허용하는 대신 무시.
         public void SetNickname(string nickname)
         {
             nickname = (nickname ?? string.Empty).Trim();

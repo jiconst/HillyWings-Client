@@ -3,20 +3,18 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Rebuilds a single reusable ground mesh every frame by sampling
-    // GroundSampler across the current visible width (reference: 6px steps,
-    // redrawn every canvas frame). No chunk spawning/destroying.
+    // 매 프레임 현재 가시 폭에 걸쳐 GroundSampler를 샘플링하여 단일 재사용
+    // 가능 지면 메시를 재구성(참조: 6px 간격, 매 캔버스 프레임 재그리기).
+    // 청크 스폰/삭제 없음.
     //
-    // M7: colors now come from IslandPalette.ForIsland(GameManager.Island)
-    // (10-palette swap, reference PALETTES) darkened toward night using the
-    // same 4-stop gradient and lerp targets as the reference's drawHills().
-    // Parallax background hill and grass tufts are still skipped.
+    // M7: 색이 IslandPalette.ForIsland(GameManager.Island)(10색 팔레트 전환, 참조
+    // PALETTES)에서 오며, 참조의 drawHills()와 같은 4-stop 그라디언트 및 lerp
+    // 타겟으로 밤을 향해 어두워짐. 패럴랙스 배경 언덕과 잔디 tuft는 아직 스킵.
     //
-    // M7 perf pass: vertex/color/triangle buffers used to be `new`-allocated
-    // every single LateUpdate (this rebuilds every frame). They're now
-    // reusable Lists cleared and refilled in place -- List.Clear() keeps the
-    // backing array, so once the lists reach their steady-state capacity
-    // (mesh width barely changes frame to frame) this generates no more GC.
+    // M7 성능 패스: 정점/색/삼각형 버퍼가 이전엔 매 LateUpdate(이 클래스는 매 프레임
+    // 재구성)마다 `new`로 할당됐음. 이제 재사용 List를 제자리에서 초기화·재채움 —
+    // List.Clear()는 내부 배열을 유지하므로, 리스트가 정상 용량에 도달하면(메시 폭은
+    // 프레임 간 거의 변하지 않음) GC 할당이 더 이상 없음.
     public class TerrainGenerator : MonoBehaviour
     {
         [SerializeField] private float sampleStep = 6f;
@@ -30,7 +28,7 @@ namespace HillyWings
         private readonly List<Color> colorBuffer = new List<Color>(256);
         private readonly List<int> triangleBuffer = new List<int>(768);
 
-        // Reference: night-darkening targets in drawHills()'s gradient.
+        // 참조: drawHills() 그라디언트의 밤 어둡힘 타깃.
         private static readonly Color NightTop = ColorUtil.Hex("#1a1a3a");
         private static readonly Color NightHill0 = ColorUtil.Hex("#1a1a3a");
         private static readonly Color NightHill1 = ColorUtil.Hex("#141430");
@@ -49,7 +47,7 @@ namespace HillyWings
             meshFilter.mesh = mesh;
         }
 
-        // Wired once DayCycle exists; night-darkening needs dayTime.
+        // DayCycle 존재 후 연결; 밤 어둡힘에 dayTime이 필요.
         public void SetDayCycle(DayCycle dayCycleRef) => dayCycle = dayCycleRef;
 
         private void LateUpdate()
@@ -71,24 +69,20 @@ namespace HillyWings
             Color band1 = Color.Lerp(pal.Hill1, NightHill1, night * 0.78f);
             Color band2 = Color.Lerp(pal.Hill2, NightHill2, night * 0.8f);
 
-            // Sample the actual on-screen range at the CURRENT zoom, not the
-            // baseline [0, ViewWidth] -- otherwise CameraZoom's zoom-out
-            // leaves blank gaps at the edges (see ScreenSpace comment).
+            // 기준값 [0, ViewWidth]가 아닌 현재 줌 기준 실제 화면 범위를 샘플링 —
+            // 그렇지 않으면 CameraZoom 줌아웃 시 가장자리에 빈 gap이 생김
+            // (ScreenSpace 주석 참고).
             float leftEdge = ScreenSpace.LeftEdgeCanvasX(viewHeight, cam.aspect, cam.orthographicSize);
             float rightEdge = ScreenSpace.RightEdgeCanvasX(viewHeight, cam.aspect, cam.orthographicSize);
             int steps = Mathf.Max(2, Mathf.CeilToInt((rightEdge - leftEdge) / sampleStep) + 1);
 
-            // Same zoom-awareness applies vertically: the bottom fill edge
-            // used to sit at a fixed -viewHeight/2 - fillDepth, tuned for
-            // the baseline (unzoomed) camera. Zooming out (CameraZoom) grows
-            // the visible vertical span beyond that, so the fixed edge could
-            // end up above the bottom of the screen -- a gap of raw
-            // background showing below the hill fill that appeared/vanished
-            // as the zoom level changed. Basing it on the CURRENT
-            // orthographicSize instead keeps it below the visible area at
-            // any zoom. CameraZoom (M7 sky-bias pass) also shifts the
-            // camera's Y position upward while zoomed out, so the bottom of
-            // the view is no longer just -orthographicSize -- it's
+            // 세로도 같은 줌 인식 적용: 하단 채움선이 기존엔 고정 -viewHeight/2
+            // - fillDepth에 위치해 기준(비줌) 카메라에 맞춰져 있었음. CameraZoom
+            // 줌아웃이 가시 세로 범위를 더 늘리면 고정 선이 화면 하단 위로 올라올
+            // 수 있어 언덕 채움 아래 배경이 보였다 사라짐. 현재 orthographicSize를
+            // 기준으로 삼으면 어떤 줌에서도 가시 영역 아래에 항상 위치.
+            // CameraZoom(M7 sky-bias 패스)이 줌아웃 중 카메라 Y를 위로 이동시키므로
+            // 화면 하단은 더 이상 -orthographicSize가 아님 —
             // cam.position.y - orthographicSize.
             float bottomY = cam.transform.position.y - cam.orthographicSize - fillDepth;
 
@@ -130,7 +124,7 @@ namespace HillyWings
             mesh.RecalculateBounds();
         }
 
-        // Reference: 4-stop CSS gradient (0, 0.25, 0.55, 1) inside drawHills().
+        // 참조: drawHills() 내부 4-stop CSS 그라디언트(0, 0.25, 0.55, 1).
         private Color SampleBand(float t, Color top, Color band0, Color band1, Color band2)
         {
             if (t < 0.25f) return Color.Lerp(top, band0, t / 0.25f);

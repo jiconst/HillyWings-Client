@@ -2,11 +2,11 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // "총 이동한 거리값을 가지고 레벨업을 하게 하고 싶어" 요청 -- 이 레벨은
+    // "총 이동한 거리값을 가지고 레벨업을 하게 하고 싶어" 요청 — 이 레벨은
     // 매 런 리셋되는 GameManager.Island(그날그날의 섬 진행도, 배수를 올림)와
     // 완전히 다른 개념: 런이 끝나도 안 사라지는 "계정 전체 평생 누적 이동
-    // 거리" 기반 레벨. Not a singleton (GameManager/ScoreManager/SaveSystem
-    // 만 허용) -- GameBootstrapper가 CoinWallet/Leaderboard처럼 만들고 연결.
+    // 거리" 기반 레벨. 싱글톤 아님(GameManager/ScoreManager/SaveSystem만 허용) —
+    // GameBootstrapper가 CoinWallet/Leaderboard처럼 만들고 연결.
     //
     // 레벨업 기준(거리 구간)은 이 클래스가 정하지 않음 -- LevelConfig.cs가
     // 읽는 공유 JSON 테이블(엑셀에서 export)이 유일한 기준.

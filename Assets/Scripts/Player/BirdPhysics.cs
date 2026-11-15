@@ -2,16 +2,14 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Pure physics state + step function, ported 1:1 from hilly-wings.html's
-    // update() bird section (same constants, same order of operations).
-    // Operates in canvas-space (y grows downward) so it stays directly
-    // comparable to the reference. No MonoBehaviour/Transform coupling --
-    // BirdController applies the result to a Transform via ScreenSpace.
+    // 순수 물리 상태 + 스텝 함수, hilly-wings.html의 update() 새 섹션에서
+    // 1:1 이식(동일 상수, 동일 연산 순서). canvas-space(y가 아래로 증가)로
+    // 동작하여 원본과 직접 비교 가능. MonoBehaviour/Transform 결합 없음 —
+    // BirdController가 ScreenSpace를 통해 결과를 Transform에 적용.
     //
-    // Queries the single shared GroundSampler instance (GameManager.Ground)
-    // rather than a static function -- terrain is now stateful/randomized,
-    // and physics must read the exact same instance TerrainGenerator draws
-    // from, or the ground line and the physics contact point drift apart.
+    // 정적 함수 대신 단일 공유 GroundSampler 인스턴스(GameManager.Ground)를 조회 —
+    // 지형이 이제 상태/랜덤이므로, 물리는 TerrainGenerator가 그리는 것과 정확히
+    // 같은 인스턴스를 읽어야 함. 다르면 화면 지형과 물리 접촉점이 어긋남.
     public class BirdPhysics
     {
         public const float GravAir = 1500f;
@@ -21,18 +19,14 @@ namespace HillyWings
         public const float SpeedMin = 300f;
         public const float DiveAccel = 520f;
 
-        // Sky Flight orb buff (Collectibles/SkyOrbSpawner.cs): a real,
-        // physically-simulated soar instead of a camera trick, so the
-        // zoom naturally follows the bird's actual height (see StartSkyFlight).
-        // ~15% of GravAir -- floaty enough that a single launch stays up for
-        // several seconds instead of the usual sub-second hop.
+        // Sky Flight 오브 버프(Collectibles/SkyOrbSpawner.cs): 카메라 트릭 대신
+        // 실제 물리 시뮬레이션 비행 — 줌이 새의 실제 높이를 자연스럽게 따름(StartSkyFlight 참조).
+        // GravAir의 ~15% — 보통 1초 미만 홉 대신 몇 초 동안 떠 있을 만큼 가벼운 중력.
         public const float SkyFlightGravity = 220f;
 
-        // Loosened from the reference's 0.06 / -0.10 / 0.9 per playtest
-        // feedback -- landing a Great Slide (and therefore a 3-streak) felt
-        // too dependent on precise timing. Registers a dive on gentler
-        // downhills and launches earlier/with less speed, so a slide is
-        // more forgiving to land successfully.
+        // 플레이테스트 피드백으로 원본(0.06 / -0.10 / 0.9)에서 완화 — Great Slide(및
+        // 3연속 스트릭) 달성이 정밀한 타이밍에 너무 의존적이었음. 더 완만한 내리막에서도
+        // 다이브로 인정하고, 더 일찍/더 적은 속도에서도 발사해서 착지 성공이 더 관대해짐.
         public const float DownhillSlopeThreshold = 0.04f;
         public const float LaunchSlopeThreshold = -0.07f;
         public const float LaunchSpeedFactor = 0.75f;
@@ -46,12 +40,11 @@ namespace HillyWings
         public const float UphillSlopeThreshold = 0.18f;
         public const float UphillDecelRate = 300f;
 
-        // A looser launch threshold means near-flat hilltops can trigger a
-        // brief, unintended micro-hop (a few frames of Airborne from
-        // curvature alone). Judging every such blip as a miss reset the
-        // streak constantly. Flights shorter than this are ignored for
-        // scoring entirely -- holdWasDownhill carries through untouched, so
-        // a genuine ongoing dive isn't punished by terrain jitter.
+        // 완화된 발사 임계값으로 인해 거의 평평한 언덕 꼭대기에서 짧은 의도치 않은
+        // 미세 뜀(곡률만으로 몇 프레임 Airborne)이 발생 가능. 모든 블립을 실패로
+        // 판정하면 스트릭이 계속 리셋됨. 이보다 짧은 비행은 판정 완전히 무시 —
+        // holdWasDownhill은 그대로 유지되어 진짜 진행 중인 다이브가 지형 흔들림으로
+        // 패널티를 받지 않음.
         public const float MinAirborneTimeForJudging = 0.15f;
 
         // 점프 후 오르막 착지 임계값: 이 값보다 가파른 오르막에 착지하면 SpeedMin으로 즉시 감속.
@@ -67,14 +60,14 @@ namespace HillyWings
         public float Angle { get; private set; }
         public bool IsDiving { get; private set; }
 
-        // True for exactly one Step() call: the frame a flight that began
-        // with a proper downhill dive lands (== a Great Slide, reference
-        // holdWasDownhill). False-landing (JustLandedMiss) breaks the streak.
+        // Step() 호출 한 번에만 true: 올바른 내리막 다이브로 시작한 비행이
+        // 착지한 프레임 (== Great Slide, holdWasDownhill 참조).
+        // 잘못된 착지(JustLandedMiss)는 스트릭을 초기화함.
         public bool JustLandedGreatSlide { get; private set; }
         public bool JustLandedMiss { get; private set; }
-        // True for exactly one Step() call: grounded -> airborne this frame
-        // (either an explicit launch off an uphill crest, or the implicit
-        // "terrain curved away faster than gravity" case). Drives the jump SFX.
+        // Step() 호출 한 번에만 true: 이 프레임에 지면 → 공중 전환
+        // (오르막 정점에서 명시적 발사, 또는 "지형이 중력보다 빠르게 휘어진"
+        // 암묵적 경우 모두 포함). 점프 SFX를 구동함.
         public bool JustLaunched { get; private set; }
 
         private readonly float radius;
@@ -83,12 +76,11 @@ namespace HillyWings
         private float airborneTime;
         private float skyFlightTimeRemaining;
 
-        // Drives BirdController's continuous distance-score trickle while
-        // flying (see BirdController.FixedUpdate) -- without this, score
-        // only grows from landing/pickup EVENTS, none of which happen while
-        // high above the clouds, so it visibly stopped climbing for the
-        // whole buff ("녹색 공을 먹었을때도 지속적으로 측정이 되는 버전으로"
-        // feedback).
+        // 비행 중 BirdController의 연속 이동거리 점수 트리클을 구동
+        // (BirdController.FixedUpdate 참조) — 없으면 점수가 착지/픽업 이벤트에서만
+        // 증가하는데, 구름 위에 있는 동안엔 그 이벤트가 하나도 발생하지 않아서
+        // 버프 내내 점수가 멈춘 것처럼 보였음("녹색 공을 먹었을때도 지속적으로
+        // 측정이 되는 버전으로" 피드백).
         public bool IsSkyFlightActive => skyFlightTimeRemaining > 0f;
 
         public BirdPhysics(float canvasStartX, float radiusValue, GroundSampler groundSampler)
@@ -98,7 +90,7 @@ namespace HillyWings
             ground = groundSampler;
         }
 
-        // Shared by island-jump kicks (+120, M2) and speed-coin pickups (M3).
+        // 섬 점프 킥(+120, M2)과 스피드 코인 픽업(M3)이 공유.
         public void AddSpeed(float amount)
         {
             Speed = Mathf.Min(SpeedMax, Speed + amount);
@@ -116,20 +108,15 @@ namespace HillyWings
             }
         }
 
-        // Sky Flight orb: kicks off a real, physically-simulated soar rather
-        // than just forcing the camera to zoom out -- see Step()'s gravity
-        // override below. Only applies the launch kick if a flight isn't
-        // already in progress (re-catching a second orb mid-flight just
-        // extends the timer via Mathf.Max, it doesn't re-kick velocity and
-        // jolt the arc).
+        // Sky Flight 오브: 카메라를 강제 줌아웃하는 대신 실제 물리 시뮬레이션 비행 시작.
+        // Step()의 아래 중력 오버라이드 참조. 이미 비행 중이면 발사 킥을 적용하지 않음
+        // (두 번째 오브를 비행 중 먹으면 Mathf.Max로 타이머만 연장, 속도를 다시 건드려
+        // 궤도를 급격히 꺾지 않음).
         //
-        // v0 = -g*duration/2 is the launch velocity for a SYMMETRIC
-        // ballistic arc under SkyFlightGravity that returns to roughly the
-        // same height exactly when duration elapses -- rise for the first
-        // half, glide near the top, ease back down for the second half, all
-        // through the exact same integrator normal flight uses (Step()
-        // below), so it reads as the bird actually flying, not a scripted
-        // hover.
+        // v0 = -g*duration/2 는 SkyFlightGravity 아래에서 duration이 지났을 때 대략
+        // 같은 높이로 돌아오는 대칭 탄도 포물선의 발사 속도 — 전반 상승, 꼭대기 부근
+        // 활강, 후반 하강, 전부 Step()이 쓰는 같은 적분기를 통해서라서 스크립팅된
+        // 호버가 아니라 실제로 나는 것처럼 보임.
         // launchScale: 초기 위쪽 속도 배율. 1.0 = 대칭 포물선(duration/2 에 최고점).
         // 0.5~0.7 범위로 줄이면 같은 duration 동안 체공하되 최고 높이가 낮아짐.
         public void StartSkyFlight(float duration, float launchScale = 1f)
@@ -181,9 +168,8 @@ namespace HillyWings
                 Speed = Mathf.Clamp(Speed, SpeedMin, SpeedMax);
             }
 
-            // While a Sky Flight buff is active, gravity is overridden
-            // regardless of `holding` -- the point is a graceful, mostly
-            // hands-off soar above the clouds, not a player-controlled dive.
+            // Sky Flight 버프 활성 중엔 `holding` 여부와 무관하게 중력 오버라이드 —
+            // 구름 위를 우아하게, 대부분 손을 떼고 활강하는 연출이지 플레이어가 조작하는 다이브가 아님.
             float g = skyFlightActive ? SkyFlightGravity : (holding ? GravHold : GravAir);
             VerticalVelocity += g * dt;
             CanvasY += VerticalVelocity * dt;

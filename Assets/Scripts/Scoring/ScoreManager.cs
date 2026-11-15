@@ -3,10 +3,10 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Reference: addScore(n) { let gain = n; if (feverActive) gain *= 2;
-    // score += Math.round(gain); } -- fever doubling happens here, at the
-    // single point of entry, not at each call site. Also collects the
-    // island-jump bonus (50 * mult * 0.1). Singleton per project convention.
+    // 참조: addScore(n) { let gain = n; if (feverActive) gain *= 2;
+    // score += Math.round(gain); } — fever 2배 적용은 각 호출 지점이 아닌
+    // 단일 진입점인 여기서 처리. 섬 점프 보너스(50 * mult * 0.1)도 수집.
+    // 프로젝트 관례에 따라 싱글톤.
     public class ScoreManager : MonoBehaviour
     {
         public static ScoreManager Instance { get; private set; }

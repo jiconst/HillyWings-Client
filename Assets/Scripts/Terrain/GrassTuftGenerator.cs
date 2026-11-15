@@ -3,14 +3,12 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Reference: drawHills()'s "grass tufts along crest" pass -- a short
-    // diagonal stroke every 26 canvas units along the hill crest, skipped
-    // wherever the slope is too steep for a tuft to read as "standing on
-    // flat ground" (reference: abs(slope) < 0.5). Each tuft is a small
-    // quad (2 triangles) built directly into a single reusable mesh rather
-    // than a LineRenderer/GameObject per tuft, matching this project's
-    // no-per-frame-Instantiate convention -- see TerrainGenerator's perf
-    // comment for the same reasoning applied there.
+    // drawHills()의 "능선 따라 잔디 tuft" 패스 참조 — 언덕 능선을 따라 26
+    // 캔버스 유닛마다 짧은 대각선, 경사가 너무 가팔라 "평지에 서있는"
+    // 느낌이 안 나는 곳은 건너뜀(참조: abs(slope) < 0.5). 각 tuft는
+    // LineRenderer/GameObject를 tuft마다 만들지 않고 단일 재사용 메시에 직접
+    // quad(삼각형 2개)로 구축 — 프레임당 Instantiate 금지 관례(TerrainGenerator
+    // 성능 주석에 같은 이유 적용됨).
     public class GrassTuftGenerator : MonoBehaviour
     {
         [SerializeField] private float spacing = 26f;
@@ -26,7 +24,7 @@ namespace HillyWings
         private readonly List<Color> colorBuffer = new List<Color>(256);
         private readonly List<int> triangleBuffer = new List<int>(384);
 
-        // Reference: lerpColor(pal.grass, '#2a2a4a', night*0.7).
+        // 참조: lerpColor(pal.grass, '#2a2a4a', night*0.7).
         private static readonly Color NightGrass = ColorUtil.Hex("#2a2a4a");
 
         private void Awake()

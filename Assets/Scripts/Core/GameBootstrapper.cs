@@ -4,42 +4,37 @@ using UnityEngine.InputSystem.UI;
 
 namespace HillyWings
 {
-    // Wires the current milestone slice together at runtime so Play works
-    // with zero manual scene setup. The camera's X position stays
-    // completely fixed for the whole run -- the reference scrolls the world
-    // via ScrollX, not the bird/camera through world space. Its
-    // orthographicSize (zoom) can change, and its Y position now rises
-    // while zoomed out too (sky-bias), see CameraZoom (M7).
+    // 현재 마일스톤 슬라이스를 런타임에 연결하여 수동 씬 설정 없이 Play 가능.
+    // 카메라 X 위치는 런 내내 완전히 고정 — 원본은 새/카메라가 아닌 ScrollX로
+    // 월드를 스크롤. orthographicSize(줌)는 변할 수 있고, 이제 Y 위치도 줌아웃
+    // 시 위로 올라감(sky-bias), CameraZoom(M7) 참조.
     //
-    // M1: terrain + bird physics + input.
-    // M2 (added): Great Slide streak judging, Fever, island progression
-    // bonus/speed-kick (island logic itself lives in GameManager), score HUD.
-    // M3 (added): coins, speed coins, clouds, pickup particle bursts + popups.
-    // M4 (added): Start/Playing/DayOver state machine, day-length timer +
-    // sky tint, Start/DayOver screens, best-score save.
-    // M5 (added): coin wallet, Nest Multiplier (per-run objectives ->
-    // permanent starting-multiplier bonus), daily missions.
-    // M6 (added): bird collection/egg gacha with perks, home-screen bird
-    // selection, local Top-10 leaderboard + lifetime stats.
-    // M7 (added so far): camera zoom-out while high above the ground; dive
-    // dust + Fever star trail particles; per-island palette sky gradient +
-    // sun/moon/stars; procedurally-synthesized SFX + ambient BGM; GC-alloc
-    // cleanup pass; OnGUI -> UGUI/TextMeshPro UI (HUD/StartScreen/
-    // DayOverScreen), which is why an EventSystem now gets created here too;
-    // parallax background hill + grass tufts along the terrain crest.
-    // Post-M7 (from the original spec, not part of the M1-M7 plan itself):
-    // Korean/English localization (Core/Localization.cs) and an
-    // auto-generated, rerollable/editable player nickname
-    // (Meta/PlayerProfile.cs, Meta/NicknameGenerator.cs). Also an OPTIONAL
-    // online account layer (Network/ApiClient.cs, AuthService.cs,
-    // RankingService.cs) talking to a separate backend
-    // (~/src/HillyWings-Server, FastAPI + MySQL, see its own README) --
-    // login unlocks online score rankings but the game is fully playable
-    // offline with zero account, always.
+    // M1: 지형 + 새 물리 + 입력.
+    // M2 (추가): Great Slide 스트릭 판정, Fever, 섬 진행 보너스/속도 킥
+    //   (섬 로직 자체는 GameManager에 있음), 점수 HUD.
+    // M3 (추가): 코인, 스피드 코인, 구름, 픽업 파티클 버스트 + 팝업.
+    // M4 (추가): Start/Playing/DayOver 상태 머신, 낮 타이머 + 하늘 색조,
+    //   Start/DayOver 화면, 최고 점수 저장.
+    // M5 (추가): 코인 지갑, Nest Multiplier(런 단위 목표 → 시작 배수 영구 +N),
+    //   데일리 미션.
+    // M6 (추가): 새 컬렉션/알 가챠 + Perk, 홈 화면 새 선택,
+    //   로컬 Top-10 리더보드 + 평생 통계.
+    // M7 (현재까지 추가): 지면 고도 기반 카메라 줌아웃; 다이브 먼지 +
+    //   Fever 별 트레일 파티클; 섬별 팔레트 하늘 그라디언트 + 해/달/별;
+    //   프로시저럴 합성 SFX + 앰비언트 BGM; GC 할당 정리;
+    //   OnGUI → UGUI/TextMeshPro UI (HUD/StartScreen/DayOverScreen,
+    //   그래서 EventSystem도 여기서 생성); 패럴랙스 배경 언덕 + 잔디 tuft.
+    // Post-M7 (원래 스펙, M1-M7 계획의 일부 아님):
+    //   한국어/영어 현지화(Core/Localization.cs), 자동 생성·리롤·수동 편집
+    //   가능한 플레이어 닉네임(Meta/PlayerProfile.cs, Meta/NicknameGenerator.cs).
+    //   선택적 온라인 계정 레이어(Network/ApiClient.cs, AuthService.cs,
+    //   RankingService.cs) — 별도 백엔드(~/src/HillyWings-Server, FastAPI + MySQL,
+    //   해당 README 참고)와 통신. 로그인하면 온라인 점수 랭킹 잠금 해제,
+    //   계정 없이도 게임은 항상 100% 오프라인 동작.
     public class GameBootstrapper : MonoBehaviour
     {
         [SerializeField] private float viewHeight = 720f;
-        [SerializeField] private int terrainSeed = 0; // 0 = random each run
+        [SerializeField] private int terrainSeed = 0; // 0 = 런마다 무작위
         // 서버 주소는 HillyWings-Server/.env (SERVER_HOST, API_PORT) 에서 관리됨.
         // 에디터 시작 시 ServerConfigSync 가 ServerConfig.cs 를 자동 재생성하므로
         // 서버 주소 변경은 .env 만 수정하면 됨.
@@ -61,39 +56,35 @@ namespace HillyWings
             cam.backgroundColor = new Color(0.98f, 0.97f, 0.85f);
             cam.clearFlags = CameraClearFlags.SolidColor;
 
-            // M7: one EventSystem for the whole scene so the UGUI canvases
-            // (HUD/StartScreen/DayOverScreen) receive clicks/taps -- routed
-            // through the New Input System (this project's Active Input
-            // Handling has legacy UnityEngine.Input disabled, see
-            // InputService), via InputSystemUIInputModule.AssignDefaultActions()
-            // so no .inputactions asset needs to exist in the project.
+            // M7: 씬 전체에 EventSystem 하나 — UGUI 캔버스(HUD/StartScreen/
+            // DayOverScreen)가 클릭/탭을 받도록. New Input System을 통해 라우팅
+            // (이 프로젝트는 레거시 UnityEngine.Input 비활성 — InputService 참고),
+            // InputSystemUIInputModule.AssignDefaultActions()로 .inputactions
+            // 에셋 없이도 동작.
             var eventSystemGO = new GameObject("EventSystem");
             eventSystemGO.AddComponent<EventSystem>();
             var uiInputModule = eventSystemGO.AddComponent<InputSystemUIInputModule>();
             uiInputModule.AssignDefaultActions();
 
-            // SaveSystem first: CoinWallet/BirdCollection/Leaderboard read
-            // SaveSystem.Instance in their own Awake/Configure, so it must
-            // exist before them.
+            // SaveSystem 먼저: CoinWallet/BirdCollection/Leaderboard가 자체
+            // Awake/Configure에서 SaveSystem.Instance를 읽으므로 먼저 존재해야 함.
             var saveGO = new GameObject("SaveSystem");
             saveGO.AddComponent<SaveSystem>();
 
-            // Localization.LoadSaved() needs SaveSystem.Instance, and needs
-            // to run before anything (mission/bird descriptions, UI text)
-            // calls Localization.Get() -- otherwise a couple of frames
-            // would render in the default (Korean) language before
-            // snapping to the saved one.
+            // Localization.LoadSaved()는 SaveSystem.Instance가 필요하고,
+            // 미션/새 설명, UI 텍스트 등이 Localization.Get()을 호출하기 전에
+            // 실행돼야 함 — 그렇지 않으면 저장된 언어로 전환되기 전 몇 프레임이
+            // 기본값(한국어)으로 렌더링됨.
             Localization.LoadSaved();
 
             var profileGO = new GameObject("PlayerProfile");
             var profile = profileGO.AddComponent<PlayerProfile>();
             profile.Configure();
 
-            // Online account (HillyWings-Server, a separate FastAPI/MySQL
-            // codebase -- ~/src/HillyWings-Server). Entirely optional: a
-            // failed/unreachable server just leaves the player logged out,
-            // never blocks startup or offline play. See AuthService's
-            // class comment.
+            // 온라인 계정(HillyWings-Server, 별도 FastAPI/MySQL 코드베이스 —
+            // ~/src/HillyWings-Server). 완전히 선택 사항: 연결 실패/불가 서버는
+            // 플레이어를 로그아웃 상태로만 둠, 시작 또는 오프라인 플레이를 절대
+            // 막지 않음. AuthService 클래스 주석 참고.
             var apiGO = new GameObject("ApiClient");
             var api = apiGO.AddComponent<ApiClient>();
             api.Configure(string.IsNullOrEmpty(apiBaseUrlOverride) ? ServerConfig.BaseUrl : apiBaseUrlOverride);
@@ -212,7 +203,7 @@ namespace HillyWings
             var leaderboard = leaderboardGO.AddComponent<Leaderboard>();
             leaderboard.Configure(gm, score, slideJudge);
 
-            // "총 이동한 거리값을 가지고 레벨업" -- 매 런 리셋되는 gm.Island와
+            // "총 이동한 거리값을 가지고 레벨업" — 매 런 리셋되는 gm.Island와
             // 별개로, 런이 끝나도 안 사라지는 계정 평생 누적 거리 기반 레벨.
             var playerLevelGO = new GameObject("PlayerLevel");
             var playerLevel = playerLevelGO.AddComponent<PlayerLevel>();

@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Reference: DAY_LENGTH = 90s, dayTime 0..1, endGame() when it hits 1.
-    // Only ticks while GameManager.State == Playing; resets on OnRunStart.
+    // 참조: DAY_LENGTH = 90s, dayTime 0..1, endGame() when it hits 1.
+    // GameManager.State == Playing 동안만 진행; OnRunStart에서 리셋.
     //
     // Tiny Wings 방식 속도 연동: 빠르게 날수록 해가 느리게 움직이고,
     // SpeedBase 이상으로 충분히 빠르면 해가 뒤로 밀린다 — 잘 플레이할수록 낮이 연장됨.

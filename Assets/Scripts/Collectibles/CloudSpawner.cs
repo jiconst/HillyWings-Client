@@ -3,21 +3,20 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Pooled cloud visuals + cloud-touch detection. Reference: touch only
-    // counts while airborne, worth 20*(mult/10), and each cloud can only be
-    // touched once. Each pooled cloud is a small parent GameObject with a
-    // few overlapping circle-blob children (built once, reused).
+    // 풀링된 구름 비주얼 + 구름 터치 감지. 참조 사양: 공중(airborne) 중에만 터치 인정,
+    // 20*(mult/10) 점, 구름 하나당 한 번만 터치 가능. 풀링된 구름 하나는
+    // 원형 블롭 자식 여러 개를 가진 작은 부모 GameObject(한 번 빌드해 재사용).
     public class CloudSpawner : MonoBehaviour
     {
         [SerializeField] private int poolSize = 24;
-        [SerializeField] private float touchRadiusBase = 42f; // multiplied by cloud scale
+        [SerializeField] private float touchRadiusBase = 42f; // 구름 스케일에 곱해짐
         [SerializeField] private float baseCloudScore = 20f;
 
         public event Action<Vector3, string, Color> OnPickupPopup;
-        // Clean domain event (no visual payload) for DailyMissions/stats.
+        // 순수 도메인 이벤트(비주얼 페이로드 없음) — DailyMissions/통계용.
         public event Action OnCloudTouched;
 
-        // Day Over stat.
+        // Day Over 통계용 카운트.
         public int TouchCount { get; private set; }
 
         private CloudField field;
@@ -89,8 +88,8 @@ namespace HillyWings
         private void LateUpdate()
         {
             var gm = GameManager.Instance;
-            // Zoom-aware bounds (see ScreenSpace.LeftEdgeCanvasX comment) --
-            // CameraZoom (M7) can widen the visible range beyond baseline.
+            // 줌 반영 경계(ScreenSpace.LeftEdgeCanvasX 주석 참조) —
+            // CameraZoom(M7)이 기본 범위보다 가시 영역을 넓힐 수 있다.
             float leftEdge = ScreenSpace.LeftEdgeCanvasX(gm.ViewHeight, cam.aspect, cam.orthographicSize);
             float rightEdge = ScreenSpace.RightEdgeCanvasX(gm.ViewHeight, cam.aspect, cam.orthographicSize);
             field.EnsureCoverage(gm.ScrollX + rightEdge + (rightEdge - leftEdge) * 0.5f);

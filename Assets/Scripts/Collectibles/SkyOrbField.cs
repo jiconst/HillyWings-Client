@@ -3,24 +3,22 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Green "Sky Flight" orb placement. Pure data (no MonoBehaviour) --
-    // SkyOrbSpawner owns pooled visuals and pickup detection, reading this
-    // list, same split as CoinField/CloudField. Canvas-space convention.
+    // 녹색 "Sky Flight" 오브 배치. 순수 데이터(MonoBehaviour 없음) —
+    // SkyOrbSpawner가 풀링 비주얼과 픽업 감지를 담당하며 이 목록을 읽음.
+    // CoinField/CloudField와 같은 분리 패턴. canvas 좌표계.
     //
-    // Placement is intentionally simple/random for now (per feedback: this
-    // pickup is a test build to validate the Sky Flight feel first --
-    // spacing/rarity/height will get a real rebalancing pass later once the
-    // effect itself is confirmed fun). Height above ground uses the exact
-    // same offset range as CoinField's blue speed coin (per feedback: put
-    // the green orb where the blue orb sits) -- stores an Offset, not a
-    // fixed CanvasY, so SkyOrbSpawner recomputes canvasY from the CURRENT
-    // ground height at that WorldX every frame, same as CoinSpawner does.
+    // 배치는 현재 의도적으로 단순/랜덤(피드백: 이 픽업은 Sky Flight 느낌을
+    // 먼저 검증하는 테스트 빌드 — 간격/희소성/높이는 효과가 재미있다고
+    // 확인되면 본격 리밸런싱 예정). 지면 위 높이는 CoinField의 파란 스피드
+    // 코인과 동일한 offset 범위 사용(피드백: 파란 공 위치에 녹색 오브 배치) —
+    // 고정 CanvasY 대신 Offset을 저장해서, SkyOrbSpawner가 매 프레임
+    // 해당 WorldX의 현재 지면 높이로 canvasY를 재계산. CoinSpawner와 동일.
     public class SkyOrbField
     {
         public struct OrbEntry
         {
             public float WorldX;
-            public float Offset; // height above ground, canvas-space (subtracted from groundY)
+            public float Offset; // 지면 위 높이, canvas-space (groundY에서 뺌)
             public bool Taken;
         }
 
@@ -41,17 +39,16 @@ namespace HillyWings
             while (entries.Count == 0 || entries[entries.Count - 1].WorldX < uptoWorldX)
             {
                 float baseX = entries.Count > 0 ? entries[entries.Count - 1].WorldX : startX;
-                // Rare/random spacing on purpose -- see class comment. The
-                // bird's world-space speed ranges roughly 300-980 units/sec
-                // (BirdPhysics.SpeedBase/SpeedMax), so the original
-                // 900-1800 spacing meant an orb every ~1-6 SECONDS -- far
-                // too often for a buff this dramatic ("줌 인/줌 아웃 동작이
-                // 이상해졌어, 수시로 너무 큰 줌아웃" feedback). Widened so even
-                // at max speed it's at least several seconds between orbs.
+                // 의도적으로 희소/랜덤 간격 — 클래스 주석 참조. 병아리의 월드 속도는
+                // 약 300~980 유닛/초(BirdPhysics.SpeedBase/SpeedMax)라서, 기존
+                // 900~1800 간격은 오브가 ~1~6초마다 하나씩 나오는 셈이었음 —
+                // 이처럼 강력한 버프치고는 너무 잦아서 "줌 인/줌 아웃 동작이
+                // 이상해졌어, 수시로 너무 큰 줌아웃" 피드백이 나옴. 최고 속도에서도
+                // 최소 몇 초 이상 간격이 나도록 대폭 넓힘.
                 float wx = baseX + 6000f + (float)rng.NextDouble() * 4000f;
-                // Same range as CoinField's Speed coin offset (kept in sync
-                // with it -- lowered 28-54 -> 14-26 per "언덕에 가급적 붙어
-                // 있었으면 좋겠어... 녹색공 파란색공 마찬가지" feedback).
+                // CoinField의 스피드 코인 offset과 동일한 범위 (동기화 유지 —
+                // "언덕에 가급적 붙어 있었으면 좋겠어... 녹색공 파란색공 마찬가지"
+                // 피드백으로 28~54 → 14~26으로 낮춤).
                 float offset = 14f + (float)rng.NextDouble() * 12f;
                 entries.Add(new OrbEntry { WorldX = wx, Offset = offset, Taken = false });
             }

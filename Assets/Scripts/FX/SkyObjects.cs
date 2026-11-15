@@ -2,12 +2,11 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Reference: sun/moon descending disc (sunY = H*0.14 + dayTime*H*0.62,
-    // fixed sunX = W*0.16, swaps to moon past dayTime 0.8) and 40 twinkling
-    // stars that fade in past night > 0.2. Both are positioned in canvas
-    // space WITHOUT adding ScrollX -- the reference draws them at a fixed
-    // canvas position every frame regardless of world scroll, so on our
-    // fixed camera they read as screen-fixed background decoration.
+    // 참조: 하강하는 해/달 원판(sunY = H*0.14 + dayTime*H*0.62, 고정 sunX = W*0.16,
+    // dayTime 0.8 초과 시 달로 교체)과 night > 0.2에서 페이드인하는 별 40개.
+    // 둘 다 ScrollX를 더하지 않고 canvas 좌표로 위치 지정 — 원본에서 월드 스크롤과
+    // 무관하게 매 프레임 고정 캔버스 위치에 그리므로, 고정 카메라에서 화면 고정
+    // 배경 장식으로 보임.
     public class SkyObjects : MonoBehaviour
     {
         private const int StarCount = 40;

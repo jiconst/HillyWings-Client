@@ -3,14 +3,12 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Wraps HillyWings-Server's /rankings endpoints. Not a singleton, same
-    // reasoning as AuthService. GetRankings is public (no login needed to
-    // VIEW rankings); GetMyRank needs AuthService to be logged in first
-    // (the server 401s otherwise -- callers should check
-    // AuthService.IsLoggedIn before calling it).
+    // HillyWings-Server의 /rankings 엔드포인트 래퍼. 싱글톤 아님,
+    // AuthService와 같은 이유. GetRankings는 공개(랭킹 조회에 로그인 불필요);
+    // GetMyRank는 AuthService 로그인 선행 필요(그렇지 않으면 서버 401 —
+    // 호출 전 AuthService.IsLoggedIn 확인 필요).
     //
-    // UI consumption of this (the Day Over ranking panel) is a later piece
-    // of work -- this class only wraps the HTTP calls.
+    // UI 소비(Day Over 랭킹 패널)는 추후 작업 — 이 클래스는 HTTP 호출만 래핑.
     public class RankingService : MonoBehaviour
     {
         public const string PeriodDaily = "daily";
@@ -29,10 +27,9 @@ namespace HillyWings
             api.Get($"/rankings?period={period}&limit={limit}", callback);
         }
 
-        // rank <= 0 in the result means "no score recorded in this window"
-        // (the server sends null for both fields in that case; JsonUtility
-        // has no nullable-int support, so 0 -- an otherwise-impossible rank
-        // -- is the sentinel; see ApiModels.cs).
+        // 결과의 rank <= 0은 "이 기간 내 기록된 점수 없음"을 의미
+        // (서버는 그 경우 두 필드 모두 null 반환; JsonUtility는 nullable int
+        // 미지원이라 0 — 원래 불가능한 순위값 — 을 센티넬로 사용; ApiModels.cs 참고).
         public void GetMyRank(string period, Action<ApiClient.ApiResult<MyRankResponse>> callback)
         {
             api.Get($"/rankings/me?period={period}", callback);

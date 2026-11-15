@@ -3,18 +3,15 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Randomized rolling-hill terrain: a sequence of control points at
-    // random x-spacing (hill width) and random y-offset (hill height),
-    // smoothly cosine-interpolated between them (zero slope exactly at each
-    // peak/valley, so there's no kink for the physics to snag on). Replaces
-    // the earlier fixed sine-wave terrain per playtest feedback -- hills now
-    // vary in both width and height instead of repeating one period.
+    // 랜덤 완만한 언덕 지형: 무작위 x 간격(언덕 폭)과 무작위 y 오프셋(언덕 높이)을 가진
+    // 컨트롤 포인트 시퀀스, 사이를 코사인 보간(각 피크/밸리에서 경사 정확히 0 — 물리가
+    // 걸릴 꺾임 없음). 플레이테스트 피드백으로 기존 고정 사인파 지형을 대체 —
+    // 이제 언덕이 한 주기를 반복하는 대신 폭과 높이 모두 변함.
     //
-    // Canvas-space convention: y grows downward. Stateful and seeded
-    // (deterministic per run), so it's an instance, not a static class.
-    // GameManager owns the single instance; TerrainGenerator and BirdPhysics
-    // both query it so the rendered hill and the physics ground line never
-    // disagree.
+    // Canvas-space 규약: y가 아래로 증가. 상태/시드 기반(런마다 결정적) —
+    // 인스턴스, 정적 클래스 아님. GameManager가 단일 인스턴스 소유.
+    // TerrainGenerator와 BirdPhysics 양쪽이 같은 인스턴스를 조회하여 화면 언덕과
+    // 물리 지면선이 절대 어긋나지 않음.
     public class GroundSampler
     {
         private struct ControlPoint

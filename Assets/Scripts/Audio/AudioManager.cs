@@ -2,14 +2,12 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Plays the procedurally-synthesized clips from ProceduralAudio.cs for
-    // gameplay events and UI button clicks, plus a simple looping ambient
-    // pad. Not a singleton (only GameManager/ScoreManager/SaveSystem are,
-    // per project convention) -- wired in via Configure like everything
-    // else. For gameplay sounds it just subscribes to events the relevant
-    // systems already expose (same pattern as HUD/DailyMissions); for UI
-    // clicks, StartScreen/DayOverScreen call PlayClick() directly since
-    // button presses aren't already events.
+    // ProceduralAudio.cs에서 절차적으로 합성한 클립을 게임플레이 이벤트와
+    // UI 버튼 클릭에 재생하고, 간단한 루프 앰비언트 패드를 흘린다.
+    // 싱글톤이 아님(프로젝트 규칙상 GameManager/ScoreManager/SaveSystem만 싱글톤) —
+    // 다른 시스템과 마찬가지로 Configure로 연결한다. 게임플레이 사운드는 각 시스템이
+    // 이미 노출하는 이벤트를 구독(HUD/DailyMissions와 같은 패턴). UI 클릭은
+    // 버튼 이벤트가 별도로 없어서 StartScreen/DayOverScreen이 PlayClick()을 직접 호출.
     public class AudioManager : MonoBehaviour
     {
         [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.6f;
@@ -165,8 +163,8 @@ namespace HillyWings
             if (dayCycle != null) dayCycle.OnDayOver -= HandleDayOver;
         }
 
-        // Called directly by StartScreen/DayOverScreen button clicks -- those
-        // aren't backed by an event to subscribe to like the gameplay ones.
+        // StartScreen/DayOverScreen 버튼 클릭 시 직접 호출 — 게임플레이 이벤트와 달리
+        // 구독할 이벤트가 없기 때문에 직접 호출 방식을 사용한다.
         public void PlayClick() => Play(clickClip);
 
         private void HandleLaunch() => Play(launchClip);

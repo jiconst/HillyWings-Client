@@ -5,52 +5,42 @@ using UnityEngine.TextCore.LowLevel;
 
 namespace HillyWings
 {
-    // Runtime UI text needs Korean glyph coverage ("병아리", "해가 졌어요",
-    // "다시하기", ...), but TextMeshPro's default font (LiberationSans SDF)
-    // is Latin-only. This builds a Korean-capable TMP_FontAsset at runtime
-    // with a dynamic atlas instead, and every UI text component gets it
-    // assigned explicitly (UIFactory.CreateText), so
-    // TMP_Settings.defaultFontAsset (and therefore the Latin-only font) is
-    // never actually rendered.
+    // 런타임 UI 텍스트는 한글 글리프 커버리지("병아리", "해가 졌어요",
+    // "다시하기", ...)가 필요하지만, TextMeshPro 기본 폰트(LiberationSans SDF)는
+    // 라틴 전용. 대신 런타임에 한글 가능 TMP_FontAsset을 동적 아틀라스로 빌드,
+    // 모든 UI 텍스트 컴포넌트에 명시적으로 할당(UIFactory.CreateText) —
+    // TMP_Settings.defaultFontAsset(라틴 전용)은 실제로 렌더링되지 않음.
     //
-    // IMPORTANT -- "Import TMP Essential Resources" IS still required once,
-    // despite the above: this was the original plan (avoid the manual
-    // Editor step entirely), but TMP_FontAsset.CreateFontAssetInstance()
-    // unconditionally reads TMP_Settings.instance for unrelated bookkeeping
-    // (e.g. clearDynamicDataOnBuild) no matter which font-creation overload
-    // is used or whether defaultFontAsset itself is ever touched.
-    // TMP_Settings.instance is a Resources.Load<TMP_Settings>("TMP
-    // Settings") lookup with no code-side fallback if that asset doesn't
-    // exist -- it stays null forever and every unguarded
-    // TMP_Settings.instance.xxx access throughout TMP's internals NREs. The
-    // only fix is Window > TextMeshPro > Import TMP Essential Resources
-    // (creates Assets/TextMesh Pro/Resources/TMP Settings.asset), a
-    // one-time step documented here as an explicit exception to this
-    // project's normal "no manual Editor setup" rule -- see CLAUDE.md. The
-    // Liberation Sans font asset that import also adds is simply never
-    // referenced by any of our code (we always pass our own font
-    // explicitly), so it doesn't affect Korean rendering either way.
+    // 중요 — 위에도 불구하고 "Import TMP Essential Resources"는 한 번 필요함:
+    // TMP_FontAsset.CreateFontAssetInstance()가 어떤 폰트 생성 오버로드를 쓰든,
+    // defaultFontAsset을 실제로 쓰든 안 쓰든 무관하게 관련 없는 내부 처리
+    // (예: clearDynamicDataOnBuild)를 위해 TMP_Settings.instance를 무조건 읽음.
+    // TMP_Settings.instance는 Resources.Load<TMP_Settings>("TMP Settings") 조회로,
+    // 에셋이 없으면 코드 측 폴백 없이 계속 null — TMP 내부 전체에서 가드 없는
+    // TMP_Settings.instance.xxx 접근이 NRE를 발생시킴. 유일한 해결책은
+    // Window > TextMeshPro > Import TMP Essential Resources
+    // (Assets/TextMesh Pro/Resources/TMP Settings.asset 생성), 이 프로젝트의
+    // 일반적인 "에디터 수동 설정 없음" 규칙에 대한 명시적 예외로 여기 문서화 —
+    // CLAUDE.md 참고. 임포트가 추가하는 Liberation Sans 폰트 에셋은 우리 코드에서
+    // 한 번도 참조되지 않음(항상 직접 폰트를 명시적으로 전달)이라 한글 렌더링에
+    // 영향 없음.
     //
-    // BUG FIXED: the first version of this file built the source Font via
-    // Font.CreateDynamicFontFromOSFont(...) and fed that into
-    // TMP_FontAsset.CreateFontAsset(Font, ...). That looked reasonable but
-    // doesn't actually work -- CreateFontAsset(Font) calls
-    // FontEngine.LoadFontFace(font, ...), which needs a font with real
-    // embedded glyph outline data ("Include Font Data"). A Font built from
-    // CreateDynamicFontFromOSFont only carries an OS-level name reference
-    // for legacy dynamic-font text rendering; it has no such data, so
-    // LoadFontFace silently fails (no exception, just a Debug.LogWarning)
-    // and CreateFontAsset returns null -- which then NRE'd one line later.
-    // Fix: use the FILE PATH overload (TMP_FontAsset.CreateFontAsset(string
-    // path, ...)), which hands the path straight to FontEngine instead of
-    // going through a Font object at all.
+    // 버그 수정: 이 파일 첫 버전은 Font.CreateDynamicFontFromOSFont(...)로
+    // 소스 Font를 만들어 TMP_FontAsset.CreateFontAsset(Font, ...)에 넘겼음.
+    // 그럴듯해 보이지만 실제로 동작 안 함 — CreateFontAsset(Font)는
+    // FontEngine.LoadFontFace(font, ...)를 호출하는데, 이는 실제 임베드된
+    // 글리프 외곽선 데이터("Include Font Data")가 있는 폰트가 필요함.
+    // CreateDynamicFontFromOSFont로 만든 Font는 레거시 동적 폰트 텍스트 렌더링용
+    // OS 레벨 이름 참조만 있고 그 데이터가 없어서 LoadFontFace가 조용히 실패
+    // (예외 없이 Debug.LogWarning만), CreateFontAsset이 null 반환 — 한 줄 뒤 NRE.
+    // 수정: Font 객체를 거치지 않고 경로를 FontEngine에 직접 넘기는 파일 경로
+    // 오버로드(TMP_FontAsset.CreateFontAsset(string path, ...)) 사용.
     //
-    // RISK/TODO: the paths below are macOS system font locations (this
-    // project's dev OS) -- confirmed present via `ls` on the dev machine
-    // when this was written, but that's still one specific machine, not a
-    // guarantee for every Mac/OS version, and definitely not for Android/iOS
-    // device builds later. If Korean text is missing/tofu on a different
-    // machine, add that OS's font path here first.
+    // 위험/TODO: 아래 경로들은 macOS 시스템 폰트 위치(이 프로젝트의 개발 OS) —
+    // 작성 시 개발 머신에서 `ls`로 존재 확인했지만, 그건 그 한 머신 기준이고
+    // 모든 Mac/OS 버전을 보장하지 않으며 나중 Android/iOS 기기 빌드에는
+    // 확실히 맞지 않음. 다른 기기에서 한글 텍스트가 없거나 두부로 나오면
+    // 해당 OS의 폰트 경로를 여기에 먼저 추가할 것.
     public static class UIFontProvider
     {
         // StreamingAssets에 번들된 폰트 파일명 목록 (한글 지원 TTF/TTC)

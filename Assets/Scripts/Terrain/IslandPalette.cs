@@ -2,10 +2,9 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Reference: const PALETTES = [...] (10 entries), currentPalette() =
-    // PALETTES[(island-1) % PALETTES.length]. Hex values copied verbatim
-    // from hilly-wings.html so this stays visually identical to the
-    // validated reference.
+    // 참조: const PALETTES = [...] (10개), currentPalette() =
+    // PALETTES[(island-1) % PALETTES.length]. hex 값은 검증된 참조와
+    // 시각적으로 동일하게 유지하기 위해 hilly-wings.html에서 그대로 복사.
     public struct IslandPalette
     {
         public Color SkyTop;

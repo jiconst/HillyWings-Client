@@ -5,20 +5,17 @@ using UnityEngine.UI;
 
 namespace HillyWings
 {
-    // M2 scope was a functional score/island/fever/streak readout via
-    // OnGUI. M7: converted to a runtime-built UGUI/TextMeshPro hierarchy
-    // (Canvas + TMP_Text + Image), per explicit choice among OnGUI
-    // replacement options (see CLAUDE.md). Still fully code-driven -- built
-    // once in Bind(), never touched in the Editor. Toasts and pickup toasts
-    // use small fixed-size pools of pre-built UI elements (enabled/disabled
-    // + text/color/position updated per frame) instead of
-    // Instantiate/Destroy, matching this project's existing pooling
-    // convention (see Collectibles/CoinSpawner etc).
+    // M2 범위는 OnGUI로 동작하는 점수/섬/Fever/스트릭 출력이었음. M7: OnGUI 대체
+    // 옵션 중 명시적 선택으로 런타임 빌드 UGUI/TextMeshPro 계층
+    // (Canvas + TMP_Text + Image)으로 전환(CLAUDE.md 참조). 여전히 완전 코드 주도 —
+    // Bind()에서 한 번 빌드, 에디터에서 절대 건드리지 않음. 토스트와 픽업 토스트는
+    // Instantiate/Destroy 대신 미리 빌드된 UI 요소의 작은 고정 크기 풀
+    // (활성/비활성 + 프레임당 텍스트/색상/위치 갱신) 사용 — 이 프로젝트의 기존 풀링
+    // 규칙과 동일(Collectibles/CoinSpawner 등 참조).
     //
-    // Korean text ("STREAK"/미션 설명 등) needs a font asset with Hangul
-    // coverage -- see UIFontProvider for how that's built at runtime
-    // without a manual Editor import step. If Korean glyphs show as tofu
-    // boxes on first playtest, that file is the place to look.
+    // 한글 텍스트("STREAK"/미션 설명 등)에는 한글 커버리지가 있는 폰트 에셋이 필요 —
+    // 수동 에디터 임포트 없이 런타임에 빌드하는 방법은 UIFontProvider 참조.
+    // 첫 플레이테스트에서 한글 글리프가 두부(□)로 보이면 그 파일을 살펴볼 것.
     public class HUD : MonoBehaviour
     {
         private struct Toast
@@ -798,10 +795,9 @@ namespace HillyWings
             }
         }
 
-        // Cute sun icon that rides the day-clock progress -- same
-        // procedural pixel-drawing technique as BirdVisual's chick, now
-        // baked into a Sprite once (instead of a raw Texture2D handed to
-        // GUI.DrawTexture every OnGUI call).
+        // 낮 시계 진행에 따라 움직이는 귀여운 태양 아이콘 — BirdVisual 병아리와
+        // 같은 프로시저럴 픽셀 드로잉 방식으로 Sprite에 한 번 구워 사용
+        // (매 OnGUI 호출마다 GUI.DrawTexture에 넘기던 방식 대신).
         private Sprite BuildSunSprite(int size)
         {
             var pixels = new Color[size * size];

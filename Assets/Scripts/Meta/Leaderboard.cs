@@ -3,10 +3,10 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Spec: local Top 10 scores + cumulative stats (total slides, total runs
-    // -- "총 비행일 수", one completed run/day-cycle = one day flown).
-    // Persisted through SaveSystem.Data. Records at GameManager.OnRunEnd,
-    // same moment CoinWallet/NestMultiplier do their run-end bookkeeping.
+    // 스펙: 로컬 Top 10 점수 + 누적 통계(총 슬라이드, 총 런 수 —
+    // "총 비행일 수", 완료된 런/낮-사이클 하나 = 하루 비행).
+    // SaveSystem.Data를 통해 저장. CoinWallet/NestMultiplier가 런 종료 처리를
+    // 하는 것과 같은 시점(GameManager.OnRunEnd)에 기록.
     public class Leaderboard : MonoBehaviour
     {
         private const int MaxEntries = 10;

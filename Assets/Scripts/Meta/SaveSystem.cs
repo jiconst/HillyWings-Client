@@ -3,13 +3,12 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Best score: PlayerPrefs (M4, spec: "PlayerPrefs는 최고점수만").
-    // Everything else (coins, Nest Multiplier bonus, daily mission
-    // date/progress): JsonUtility + Application.persistentDataPath (M5).
-    // Singleton per project convention (GameManager/ScoreManager/SaveSystem
-    // only). CoinWallet/DailyMissions/NestMultiplier read/write through
-    // Data and call Save() -- SaveSystem itself has no game-logic opinions,
-    // it's just the (de)serialization + file I/O boundary.
+    // 최고 점수: PlayerPrefs(M4, 스펙: "PlayerPrefs는 최고점수만").
+    // 나머지(코인, Nest Multiplier 보너스, 데일리 미션 날짜/진행):
+    // JsonUtility + Application.persistentDataPath(M5).
+    // 프로젝트 규칙에 따라 싱글톤(GameManager/ScoreManager/SaveSystem만 허용).
+    // CoinWallet/DailyMissions/NestMultiplier가 Data를 통해 읽고 쓰고 Save() 호출 —
+    // SaveSystem 자체는 게임 로직 의견이 없고, 그냥 직렬화 + 파일 I/O 경계임.
     public class SaveSystem : MonoBehaviour
     {
         public static SaveSystem Instance { get; private set; }
@@ -29,7 +28,7 @@ namespace HillyWings
             Data = LoadData();
         }
 
-        // Returns true if this score set a new best.
+        // 이 점수가 새 최고 기록이면 true 반환.
         public bool SubmitScore(int score)
         {
             if (score <= BestScore) return false;

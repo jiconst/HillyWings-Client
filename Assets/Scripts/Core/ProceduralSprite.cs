@@ -2,10 +2,9 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Generic runtime shape-to-texture helpers for placeholder art (no
-    // imported assets). Convention: pixelsPerUnit = 1, i.e. 1 texture pixel
-    // == 1 world unit, so texture sizes can be reasoned about directly in
-    // world-unit terms (matches the canvas-space radii used elsewhere).
+    // 플레이스홀더 아트용 범용 런타임 도형→텍스처 헬퍼(임포트 에셋 없음).
+    // 규약: pixelsPerUnit = 1, 즉 텍스처 픽셀 1개 = 월드 유닛 1 —
+    // 텍스처 크기를 월드 유닛 단위로 직접 추론 가능(다른 곳에서 쓰는 canvas-space 반지름과 일치).
     public static class ProceduralSprite
     {
         public static Sprite CreateCircle(int diameter, Color color) => CreateEllipse(diameter, diameter, color);

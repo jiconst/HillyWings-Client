@@ -2,16 +2,14 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // Cute-chick look, built procedurally (no imported art -- spec explicitly
-    // allows this for M1: circle/ellipse/triangle-beak drawing baked into a
-    // runtime texture). Body/belly/crest/beak/eye are one static sprite;
-    // only a separate wing sprite moves, matching the reference's per-frame
-    // wing-only flap redraw.
+    // 귀여운 병아리 외형, 절차적으로 생성(임포트 에셋 없음 — M1 스펙에서 명시적으로
+    // 허용: 원/타원/삼각형 부리 그리기를 런타임 텍스처에 굽기). 몸통/배/볏/부리/눈은
+    // 정적 스프라이트 하나. 별도의 날개 스프라이트만 움직임 — 원본의 프레임당 날개만
+    // 플랩 재그리기와 동일.
     //
-    // M6: body/belly/wing colors come from BirdCollection.SelectedBird
-    // (ApplyBird), so switching birds on the Start screen actually changes
-    // how the bird looks. Beak/crest/eye stay fixed -- shared chick features
-    // across every bird in the pool, not part of BirdDefinition.
+    // M6: 몸통/배/날개 색이 BirdCollection.SelectedBird(ApplyBird)에서 옴 —
+    // 시작 화면에서 새를 바꾸면 실제로 외형이 바뀜. 부리/볏/눈은 고정 —
+    // 풀의 모든 새가 공유하는 병아리 특징, BirdDefinition의 일부가 아님.
     public class BirdVisual : MonoBehaviour
     {
         [SerializeField] private int textureSize = 64;
