@@ -42,7 +42,7 @@ namespace HillyWings
 
         // 공중 다이브: 비행 중 클릭 시 즉각 아래 방향으로 전환하는 속도 충격값.
         // canvas-y는 아래 방향이 양수 — 이 값이 클수록 더 가파른 각도로 내려옴.
-        public const float AirDiveVelocity = 700f;
+        public const float AirDiveVelocity = 380f;
 
         // 완화된 발사 임계값으로 인해 거의 평평한 언덕 꼭대기에서 짧은 의도치 않은
         // 미세 뜀(곡률만으로 몇 프레임 Airborne)이 발생 가능. 모든 블립을 실패로
