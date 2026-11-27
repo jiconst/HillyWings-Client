@@ -4,9 +4,9 @@ using UnityEngine;
 namespace HillyWings
 {
     // 풍선 배치 — 순수 데이터 (MonoBehaviour 없음).
-    // Island 2 부터 출현. 섬이 높아질수록 밀도와 크기 증가.
-    // 풍선은 지면에서 floatHeight 위에 떠 있으며, BalloonSpawner 가
-    // GroundSampler 를 통해 실제 Y 좌표를 계산한다.
+    // 각 섬 경계 앞 오르막 발사대 구간에만 풍선을 배치한다.
+    // 골짜기(ValleyOffset)에서 정점(PeakOffset) 사이를 BalloonsPerRamp개 균등 배치.
+    // GroundSampler의 TransitionValleyOffset / TransitionPeakOffset 과 반드시 동기화.
     public class BalloonField
     {
         public struct BalloonEntry
@@ -17,47 +17,42 @@ namespace HillyWings
             public bool  Popped;
         }
 
-        // 최초 풍선 출현 섬 번호
-        private const int   StartIsland   = 2;
-        private const float IslandLength  = 25000f;
+        // GroundSampler TransitionValleyOffset / TransitionPeakOffset 과 동기화
+        private const float IslandLength    = 25000f;
+        private const float ValleyOffset    = 5000f;  // 경계 앞 골짜기 거리
+        private const float PeakOffset      = 500f;   // 경계 앞 정점 거리
+        private const int   BalloonsPerRamp = 7;      // 오르막 구간당 풍선 수
+        private const float BalloonRadius   = 24f;
 
-        private readonly System.Random rng;
         private readonly List<BalloonEntry> entries = new List<BalloonEntry>();
-        private float lastBalloonX;
+        private int lastFilledBoundary = 0;
 
         public IReadOnlyList<BalloonEntry> Entries => entries;
 
-        public BalloonField(int seed, float startX)
-        {
-            rng          = new System.Random(seed);
-            lastBalloonX = Mathf.Max(startX, IslandLength * (StartIsland - 1));
-        }
-
         public void EnsureCoverage(float uptoWorldX)
         {
-            while (lastBalloonX < uptoWorldX)
+            int targetBoundary = Mathf.Max(0, Mathf.FloorToInt(uptoWorldX / IslandLength));
+
+            for (int b = lastFilledBoundary + 1; b <= targetBoundary; b++)
             {
-                int island = Mathf.Max(1, Mathf.FloorToInt(lastBalloonX / IslandLength) + 1);
+                float boundaryX = b * IslandLength;
+                float valleyX   = boundaryX - ValleyOffset;
+                float peakX     = boundaryX - PeakOffset;
 
-                // 섬이 높아질수록 풍선 간격을 좁혀 밀도 상승
-                float minGap = Mathf.Max(1200f, 3200f - island * 180f);
-                float maxGap = Mathf.Max(2000f, 5000f - island * 200f);
-                lastBalloonX += minGap + (float)rng.NextDouble() * (maxGap - minGap);
-
-                // 지면 위 부유 높이: 초반엔 낮게, 후반엔 조금 높게
-                float floatMin = 40f + island * 4f;
-                float floatMax = 80f + island * 6f;
-                float fh = floatMin + (float)rng.NextDouble() * (floatMax - floatMin);
-
-                // 반지름: 초반 작고 후반 조금 크게 (최소 20, 최대 36)
-                float rad = Mathf.Clamp(20f + island * 1.5f, 20f, 36f);
-
-                entries.Add(new BalloonEntry
+                // Island 1 의 전환 구간(b=1)은 Island 1 내부라 아이템 없음
+                if (b >= 2)
                 {
-                    WorldX      = lastBalloonX,
-                    FloatHeight = fh,
-                    Radius      = rad
-                });
+                    for (int i = 0; i < BalloonsPerRamp; i++)
+                    {
+                        float t  = (i + 1f) / (BalloonsPerRamp + 1f);
+                        float wx = Mathf.Lerp(valleyX, peakX, t);
+                        // 오르막을 따라 조금씩 높아지는 풍선 배치
+                        float fh = 45f + t * 55f;
+                        entries.Add(new BalloonEntry { WorldX = wx, FloatHeight = fh, Radius = BalloonRadius });
+                    }
+                }
+
+                lastFilledBoundary = b;
             }
         }
 

@@ -40,6 +40,10 @@ namespace HillyWings
         public const float UphillSlopeThreshold = 0.18f;
         public const float UphillDecelRate = 300f;
 
+        // 공중 다이브: 비행 중 클릭 시 즉각 아래 방향으로 전환하는 속도 충격값.
+        // canvas-y는 아래 방향이 양수 — 이 값이 클수록 더 가파른 각도로 내려옴.
+        public const float AirDiveVelocity = 700f;
+
         // 완화된 발사 임계값으로 인해 거의 평평한 언덕 꼭대기에서 짧은 의도치 않은
         // 미세 뜀(곡률만으로 몇 프레임 Airborne)이 발생 가능. 모든 블립을 실패로
         // 판정하면 스트릭이 계속 리셋됨. 이보다 짧은 비행은 판정 완전히 무시 —
@@ -75,6 +79,8 @@ namespace HillyWings
         private bool holdWasDownhill;
         private float airborneTime;
         private float skyFlightTimeRemaining;
+        // 이전 프레임 holding 상태 — 공중에서 첫 클릭(press) 순간만 감지하기 위함
+        private bool prevHolding;
 
         // 비행 중 BirdController의 연속 이동거리 점수 트리클을 구동
         // (BirdController.FixedUpdate 참조) — 없으면 점수가 착지/픽업 이벤트에서만
@@ -138,6 +144,7 @@ namespace HillyWings
             IsDiving = false;
             holdWasDownhill = false;
             airborneTime = 0f;
+            prevHolding = false;
         }
 
         public void Step(float dt, float scrollX, bool holding)
@@ -152,6 +159,18 @@ namespace HillyWings
 
             if (skyFlightTimeRemaining > 0f) skyFlightTimeRemaining -= dt;
             bool skyFlightActive = skyFlightTimeRemaining > 0f;
+
+            // 공중 다이브: 비행 중 첫 클릭(press) 순간에 즉각 아래 방향 속도로 전환.
+            // Sky Flight 버프 중에는 비활성 — 하늘 비행 연출을 방해하지 않기 위함.
+            bool justPressed = holding && !prevHolding;
+            if (justPressed && Airborne && !skyFlightActive)
+            {
+                // 아래로 강하게 꺾기 — 현재 위쪽 속도도 덮어씌워 즉각 반응
+                VerticalVelocity = AirDiveVelocity;
+                // 공중 다이브 후 착지도 의도된 행동으로 인정 — Great Slide 판정 허용
+                holdWasDownhill = true;
+            }
+            prevHolding = holding;
 
             if (skyFlightActive)
             {

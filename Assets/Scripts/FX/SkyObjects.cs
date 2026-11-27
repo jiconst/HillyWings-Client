@@ -64,11 +64,30 @@ namespace HillyWings
             float aspect = cam.aspect;
             float width = ScreenSpace.ViewWidth(viewHeight, aspect);
 
-            float canvasY = viewHeight * 0.14f + dayTime * (viewHeight * 0.62f);
             float canvasX = width * 0.16f;
+            bool isMoon = dayTime > 0.8f;
+
+            // 해: dayTime 0.70 이후 지평선 아래로 가속 하강 (일몰 애니메이션)
+            float normalSunY = viewHeight * 0.14f + dayTime * (viewHeight * 0.62f);
+            float sunCanvasY;
+            if (dayTime < 0.70f)
+            {
+                sunCanvasY = normalSunY;
+            }
+            else
+            {
+                float sinkT  = Mathf.Clamp01((dayTime - 0.70f) / 0.10f);
+                sunCanvasY   = normalSunY + viewHeight * 0.22f * sinkT * sinkT;
+            }
+
+            // 달: isMoon 전환 직후 지평선 근처에서 올라오는 애니메이션
+            float moonRiseT   = Mathf.Clamp01((dayTime - 0.80f) / 0.09f);
+            float moonNormY   = viewHeight * 0.14f + dayTime * (viewHeight * 0.62f);
+            float moonCanvasY = Mathf.Lerp(viewHeight * 0.86f, moonNormY, moonRiseT);
+
+            float canvasY = isMoon ? moonCanvasY : sunCanvasY;
             Vector3 pos = ToWorld(canvasX, canvasY, aspect);
 
-            bool isMoon = dayTime > 0.8f;
             sun.gameObject.SetActive(!isMoon);
             moon.gameObject.SetActive(isMoon);
             (isMoon ? moon : sun).position = pos;

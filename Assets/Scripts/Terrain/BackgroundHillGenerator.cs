@@ -19,8 +19,8 @@ namespace HillyWings
         [SerializeField] private float sampleStep = 12f; // 전경보다 거칠게 — 부드럽고 초점 흐린 배경으로 보이게 의도적으로 설정
         [SerializeField] private float verticalOffset = 70f; // 참조: groundY(wx) + 70
         [SerializeField] private float fillDepth = 200f;
-        [SerializeField] private float parallaxFactor = 0.55f;
-        [SerializeField, Range(0f, 1f)] private float alpha = 0.5f; // 참조: ctx.globalAlpha = 0.5
+        [SerializeField] private float parallaxFactor = 0.42f; // 느린 스크롤 → 더 뚜렷한 원근감
+        [SerializeField, Range(0f, 1f)] private float alpha = 0.68f; // 배경 언덕 가시성 향상
 
         private Mesh mesh;
         private Camera cam;

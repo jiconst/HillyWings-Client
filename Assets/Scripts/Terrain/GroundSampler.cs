@@ -43,12 +43,13 @@ namespace HillyWings
         // GameManager.IslandLength / CoinField.IslandLength 와 반드시 동기화 유지
         private const float IslandLength = 25000f;
 
-        // 섬 끝 전환 구간 파라미터 — 골짜기(가속) → 발사대(발사) 강제 지형
-        private const float TransitionTriggerDist  = 2500f;  // 경계 앞 이 거리에 들어오면 삽입 시작
-        private const float TransitionValleyOffset = 1200f;  // 경계 앞 이 거리에 골짜기 바닥 배치
-        private const float TransitionPeakOffset   = 200f;   // 경계 앞 이 거리에 발사대 정점 배치
-        private const float TransitionValleyAmpRatio = 0.26f; // 골짜기 깊이 (viewHeight 대비 비율)
-        private const float TransitionPeakAmpRatio   = 0.24f; // 발사대 높이 (viewHeight 대비 비율)
+        // 섬 끝 전환 구간 파라미터 — 긴 하강 → 골짜기(가속) → 오르막 발사대(발사) 강제 지형.
+        // BalloonField의 ValleyOffset / PeakOffset 과 반드시 동기화할 것.
+        private const float TransitionTriggerDist  = 7000f;  // 경계 앞 이 거리에 들어오면 삽입 시작
+        private const float TransitionValleyOffset = 5000f;  // 경계 앞 이 거리에 골짜기 바닥 배치
+        private const float TransitionPeakOffset   = 500f;   // 경계 앞 이 거리에 발사대 정점 배치
+        private const float TransitionValleyAmpRatio = 0.33f; // 골짜기 깊이 (viewHeight 대비 비율)
+        private const float TransitionPeakAmpRatio   = 0.28f; // 발사대 높이 (viewHeight 대비 비율)
 
         public float BaseY => baseY;
         // 색상 그라디언트 기준은 최고 난이도 진폭 — 전체 런에서 일관된 색 밴딩

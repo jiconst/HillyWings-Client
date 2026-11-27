@@ -16,7 +16,17 @@ namespace HillyWings
 
         public event Action<Vector3, string, Color> OnPickupPopup;
 
-        private static readonly Color BalloonColor = new Color(1f, 0.35f, 0.45f, 0.90f);
+        // 파스텔 풍선 색상 배열 — 풀 인덱스 순환으로 색상 선택
+        private static readonly Color[] BalloonColors =
+        {
+            new Color(0.60f, 0.80f, 1.00f, 0.90f), // 소프트 블루
+            new Color(1.00f, 0.78f, 0.30f, 0.90f), // 소프트 옐로우
+            new Color(0.70f, 0.90f, 0.50f, 0.90f), // 소프트 그린
+            new Color(0.90f, 0.65f, 0.90f, 0.90f), // 소프트 퍼플
+            new Color(1.00f, 0.75f, 0.65f, 0.90f), // 소프트 피치
+            new Color(0.60f, 0.90f, 0.88f, 0.90f), // 소프트 민트
+            new Color(1.00f, 0.85f, 0.55f, 0.90f), // 소프트 선샤인
+        };
 
         private BalloonField    field;
         private BirdController  bird;
@@ -31,7 +41,7 @@ namespace HillyWings
             bird  = birdRef;
             cam   = camera;
             burst = burstRef;
-            field = new BalloonField(seed, GameManager.Instance.ScrollX);
+            field = new BalloonField();
         }
 
         private void Start()
@@ -47,14 +57,16 @@ namespace HillyWings
 
         private void HandleRunStart()
         {
-            field = new BalloonField(UnityEngine.Random.Range(1, int.MaxValue), GameManager.Instance.ScrollX);
+            field = new BalloonField();
             if (pool != null)
                 foreach (var sr in pool) sr.enabled = false;
         }
 
         private void Awake()
         {
-            balloonSprite = ProceduralSprite.CreateCircle(32, BalloonColor);
+            // 흰색 베이스 스프라이트 하나를 모든 풍선이 공유하고,
+            // SpriteRenderer.color 로 각자 다른 색을 적용
+            balloonSprite = ProceduralSprite.CreateCircle(32, Color.white);
 
             pool = new SpriteRenderer[poolSize];
             for (int i = 0; i < poolSize; i++)
@@ -63,6 +75,7 @@ namespace HillyWings
                 go.transform.SetParent(transform, false);
                 var sr = go.AddComponent<SpriteRenderer>();
                 sr.sprite       = balloonSprite;
+                sr.color        = BalloonColors[i % BalloonColors.Length];
                 sr.sortingOrder = 6;
                 sr.enabled      = false;
                 pool[i] = sr;
@@ -96,13 +109,15 @@ namespace HillyWings
                 if (dx * dx + dy * dy >= r * r) continue;
 
                 field.MarkPopped(i);
-                Vector3 worldPos = ToWorldPos(gm, canvasX, canvasY);
+                Vector3 worldPos  = ToWorldPos(gm, canvasX, canvasY);
+                // 충돌한 풍선의 색은 현재 렌더링 풀의 색과 무관하게 임시 색 사용
+                Color popColor = BalloonColors[i % BalloonColors.Length];
 
                 // 반발 점프: 위쪽 속도 + 소량 수평 가속
                 bird.AddVerticalBoost(bouncePower);
                 bird.AddSpeedBoost(popSpeedAdd);
-                burst.Burst(worldPos, BalloonColor, 12);
-                OnPickupPopup?.Invoke(worldPos, "POP!", BalloonColor);
+                burst.Burst(worldPos, popColor, 12);
+                OnPickupPopup?.Invoke(worldPos, "POP!", popColor);
             }
         }
 
