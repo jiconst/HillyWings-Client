@@ -60,11 +60,11 @@ namespace HillyWings
             this.viewHeight = viewHeight;
             baseY = viewHeight * 0.66f;
 
-            // Island 1-2: 반파장·진폭 모두 좁은 범위 → 일정한 리듬, 초보자도 패턴 파악 가능
-            easyMinHalfWave = viewHeight * 0.40f;
-            easyMaxHalfWave = viewHeight * 0.44f;
-            easyMinAmp      = viewHeight * 0.11f;
-            easyMaxAmp      = viewHeight * 0.13f;
+            // Island 1-3: 넓고 완만한 범위 → 여유 있는 리듬, 큰 굴곡 없이 흐르듯 주행
+            easyMinHalfWave = viewHeight * 0.65f;
+            easyMaxHalfWave = viewHeight * 0.82f;
+            easyMinAmp      = viewHeight * 0.08f;
+            easyMaxAmp      = viewHeight * 0.11f;
 
             // Island 6+: 극단적으로 넓은 범위 → 짧고 가파른 언덕과 길고 완만한 언덕이 혼재
             hardMinHalfWave = viewHeight * 0.24f;

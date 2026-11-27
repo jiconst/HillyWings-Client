@@ -38,6 +38,13 @@ namespace HillyWings
 
         public void EnsureCoverage(float uptoWorldX)
         {
+            // Island 1 에서는 아이템 없음 — 첫 섬은 순수 이동만
+            if (lastCoinX < IslandLength)
+            {
+                lastCoinX = IslandLength;
+                lastTransitionedCoinBoundary = 1;
+            }
+
             while (lastCoinX < uptoWorldX)
             {
                 // 섬 전환 오르막 구간 — 골짜기→발사대 사이에 코인 아치 밀집 배치.

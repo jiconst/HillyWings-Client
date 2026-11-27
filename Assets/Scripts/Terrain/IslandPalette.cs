@@ -20,16 +20,26 @@ namespace HillyWings
     {
         public static readonly IslandPalette[] All =
         {
-            Make("#fbf7d8", "#eef0a8", "#f3c14a", "#f0a83a", "#e88b2a", "#d97220", "#7a9a2e"),
-            Make("#dff3ff", "#a9dcf5", "#6fc7d8", "#49aecb", "#2f8fc0", "#2f6fb0", "#2e7a8f"),
-            Make("#ffe9e0", "#ffc2b0", "#ff9a76", "#f4744f", "#e0553f", "#c23b3b", "#a83b4e"),
-            Make("#efe0ff", "#c9a8f5", "#b98cf0", "#9d6fe0", "#7f52c8", "#6a3fb0", "#5c3f9a"),
-            Make("#e2ffe8", "#a8f0c2", "#5fd89a", "#3fc487", "#2fa877", "#268f6a", "#1f7a5e"),
-            Make("#fff3d8", "#ffd98a", "#ffb84a", "#f2963a", "#e0742a", "#c85a20", "#8a6a2a"),
-            Make("#ffe0f0", "#ffb0d8", "#ff8ac0", "#f45fa8", "#e03f90", "#c23b78", "#a83b6e"),
-            Make("#e0f4ff", "#a8d8f5", "#6fb8e0", "#4f98d0", "#3f78c0", "#3b5fb0", "#2e5a8f"),
-            Make("#f0f0f0", "#c8c8d8", "#a8a8c0", "#8888a8", "#6a6a90", "#55557a", "#4a4a6a"),
-            Make("#fff8e0", "#ffe0a8", "#ffcf5a", "#f2a83a", "#e0882a", "#c86a20", "#8a7a2a"),
+            // 1. 소프트 피치 크림
+            Make("#fffef2", "#fff9d8", "#fcedb8", "#fad898", "#f5c27a", "#ecaa58", "#c0d870"),
+            // 2. 소프트 스카이 블루
+            Make("#f0fbff", "#d8f0ff", "#b8e4f8", "#90cff0", "#70b8e8", "#5898d8", "#88c8e0"),
+            // 3. 소프트 코랄 살몬
+            Make("#fff5f0", "#ffe0d8", "#ffc8b8", "#ffaa98", "#f88c78", "#ee6e5e", "#f0a0a0"),
+            // 4. 소프트 라벤더
+            Make("#f8f0ff", "#ead8ff", "#d4b8ff", "#c0a0f8", "#a888ee", "#9070e0", "#c0b0e8"),
+            // 5. 소프트 민트 그린
+            Make("#f0fff8", "#d0f8e8", "#a8eed0", "#88dab8", "#68c8a0", "#50b88a", "#90d8b8"),
+            // 6. 소프트 웜 오렌지
+            Make("#fffbf0", "#fff3c8", "#ffe8a8", "#ffd880", "#f8c460", "#ecb048", "#d0c068"),
+            // 7. 소프트 로즈
+            Make("#fff0f8", "#ffd8ee", "#ffb8e0", "#ff98c8", "#f878b0", "#ec5898", "#f0a0c0"),
+            // 8. 소프트 틸 블루
+            Make("#f0faff", "#d0ecff", "#b0d8f8", "#90c0ee", "#70a8e4", "#5890d8", "#90b8d8"),
+            // 9. 소프트 실버 그레이
+            Make("#f8f8fc", "#e8e8f4", "#d4d4e8", "#c0c0d8", "#a8a8c8", "#9090b8", "#b0b0d0"),
+            // 10. 소프트 선샤인
+            Make("#fffef0", "#fff8d0", "#fff0a8", "#ffe080", "#f8cc60", "#ecb848", "#d0c060"),
         };
 
         public static IslandPalette ForIsland(int island)

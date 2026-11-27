@@ -34,18 +34,16 @@ namespace HillyWings
             startX = startXValue;
         }
 
+        // Island 1 에서는 아이템 없음 — 나머지 필드와 동일한 원칙
+        private const float IslandLength = 25000f;
+
         public void EnsureCoverage(float uptoWorldX)
         {
             while (entries.Count == 0 || entries[entries.Count - 1].WorldX < uptoWorldX)
             {
                 float baseX = entries.Count > 0 ? entries[entries.Count - 1].WorldX : startX;
-                // 의도적으로 희소/랜덤 간격 — 클래스 주석 참조. 병아리의 월드 속도는
-                // 약 300~980 유닛/초(BirdPhysics.SpeedBase/SpeedMax)라서, 기존
-                // 900~1800 간격은 오브가 ~1~6초마다 하나씩 나오는 셈이었음 —
-                // 이처럼 강력한 버프치고는 너무 잦아서 "줌 인/줌 아웃 동작이
-                // 이상해졌어, 수시로 너무 큰 줌아웃" 피드백이 나옴. 최고 속도에서도
-                // 최소 몇 초 이상 간격이 나도록 대폭 넓힘.
-                float wx = baseX + 6000f + (float)rng.NextDouble() * 4000f;
+                // 의도적으로 희소/랜덤 간격 — 클래스 주석 참조. Island 1 에는 배치 안 함.
+                float wx = Mathf.Max(IslandLength, baseX + 6000f + (float)rng.NextDouble() * 4000f);
                 // CoinField의 스피드 코인 offset과 동일한 범위 (동기화 유지 —
                 // "언덕에 가급적 붙어 있었으면 좋겠어... 녹색공 파란색공 마찬가지"
                 // 피드백으로 28~54 → 14~26으로 낮춤).

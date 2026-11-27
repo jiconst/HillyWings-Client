@@ -106,7 +106,16 @@ namespace HillyWings
                 vertexBuffer.Add(new Vector3(localX, bottomY, 0f));
 
                 float t = Mathf.Clamp01((canvasY - bandTop) / bandRange);
-                colorBuffer.Add(SampleBand(t, top, band0, band1, band2));
+                Color hillColor = SampleBand(t, top, band0, band1, band2);
+                // 파스텔 줄무늬: 지형 높이에 따른 미세한 밝기 파동 → 수평 무늬 질감
+                float stripe = Mathf.Sin(canvasY * 0.055f) * 0.045f;
+                hillColor = new Color(
+                    Mathf.Clamp01(hillColor.r + stripe),
+                    Mathf.Clamp01(hillColor.g + stripe),
+                    Mathf.Clamp01(hillColor.b + stripe),
+                    hillColor.a
+                );
+                colorBuffer.Add(hillColor);
                 colorBuffer.Add(band2);
             }
 

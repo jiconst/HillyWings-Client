@@ -42,6 +42,10 @@ namespace HillyWings
 
         public void EnsureCoverage(float uptoWorldX)
         {
+            // Island 1 에서는 아이템 없음 — 첫 섬은 순수 이동만
+            if (lastDropletX < IslandLength)
+                lastDropletX = IslandLength;
+
             while (lastDropletX < uptoWorldX)
             {
                 // 현재 섬 번호 추정 — 배치 간격·크기·코인 확률 조정에 사용
