@@ -29,12 +29,13 @@ namespace HillyWings
         // Tiny Wings 방식 슬라이드 튜토리얼 페이지 수
         private const int HowToPlayPageCount = 4;
 
-        private enum Panel { MainMenu, Settings, HowToPlay, Stats }
+        private enum Panel { MainMenu, TodayMissions, StandardInfo, Settings, HowToPlay, Stats }
         private enum StatsTab { Leaderboard, Birds, Missions }
         private enum SettingsView { Preferences, AuthChoice, Credentials, SignupNickname }
 
         private CoinWallet wallet;
         private DailyMissions dailyMissions;
+        private NestMultiplier nestMultiplier;
         private BirdCollection collection;
         private Leaderboard leaderboard;
         private AudioManager audio;
@@ -64,17 +65,55 @@ namespace HillyWings
 
         private GameObject root;
         private GameObject mainMenuGroup;
+        private GameObject todayMissionsGroup;
+        private GameObject standardInfoGroup;
         private GameObject settingsGroup;
         private GameObject howToPlayGroup;
         private GameObject statsGroup;
 
         // 메인 메뉴
         private RectTransform titleRect;
+        private RectTransform titleBannerRect;
         private TextMeshProUGUI bestText;
-        private RectTransform cardRect;
+        private RectTransform mainMenuCoinPanelRect;
+        private TextMeshProUGUI mainMenuCoinText;
+        private Button mainMenuNicknameButton;
+        private TextMeshProUGUI mainMenuNicknameText;
         // TODAY/STANDARD 두 플레이 버튼 (Tiny Wings 방식)
         private Button playTodayButton, playButton, settingsButton, statsButton, howToPlayButton;
         private TextMeshProUGUI playTodayButtonText, playButtonText, settingsButtonText, statsButtonText, howToPlayButtonText;
+
+        // 일반 플레이 정보 패널 (Nest Multiplier + 목표 3개)
+        private RectTransform standardInfoCardRect;
+        private TextMeshProUGUI standardInfoMultiplierLabelText;
+        private TextMeshProUGUI standardInfoMultiplierValueText;
+        private TextMeshProUGUI standardInfoNestHeaderText;
+        private RectTransform[] standardInfoGoalRects;
+        private Image[] standardInfoGoalStatusImages;
+        private TextMeshProUGUI[] standardInfoGoalStatusTexts;
+        private TextMeshProUGUI[] standardInfoGoalTexts;
+        private TextMeshProUGUI standardInfoFooterText;
+        private Button standardInfoPlayButton;
+        private TextMeshProUGUI standardInfoPlayButtonText;
+        private Button standardInfoBackButton;
+        private TextMeshProUGUI standardInfoBackButtonText;
+        private RectTransform standardInfoCoinPanelRect;
+        private TextMeshProUGUI standardInfoCoinText;
+
+        // 오늘의 미션 패널
+        private RectTransform todayMissionsBannerRect;
+        private TextMeshProUGUI todayMissionsBannerText;
+        private RectTransform todayMissionsCoinPanelRect;
+        private TextMeshProUGUI todayMissionsCoinText;
+        private RectTransform[] todayMissionRowRects;
+        private TextMeshProUGUI[] todayMissionRowTexts;
+        private Image[] todayMissionStatusImages;
+        private TextMeshProUGUI[] todayMissionStatusTexts;
+        private RectTransform[] todayMissionRewardRects;
+        private Button todayMissionsPlayButton;
+        private TextMeshProUGUI todayMissionsPlayButtonText;
+        private Button todayMissionsBackButton;
+        private TextMeshProUGUI todayMissionsBackButtonText;
 
         // 설정 - 환경설정
         private GameObject settingsPreferencesGroup;
@@ -186,6 +225,9 @@ namespace HillyWings
         // 서버 기록 조회용 -- GameBootstrapper가 Bind 이후 호출(선택적, null이면 미연동).
         public void BindRanking(RankingService rankingRef) => ranking = rankingRef;
 
+        // NestMultiplier 연결 — 일반 플레이 사전 화면에 목표 3개 표시용
+        public void BindNest(NestMultiplier nestRef) => nestMultiplier = nestRef;
+
         // "총 이동한 거리값을 가지고 레벨업" 요청 -- 기록(Leaderboard) 탭
         // 닉네임 줄 옆에 표시(RefreshLeaderboard). 별도 이벤트 구독 없이
         // 매 프레임 RefreshLeaderboard가 이미 하듯 그냥 값을 다시 읽음.
@@ -253,11 +295,19 @@ namespace HillyWings
             root = canvas.gameObject;
             var t = canvas.transform;
 
-            var overlay = UIFactory.CreatePanel(t, "Overlay", new Color(1f, 0.97f, 0.87f, 0.55f));
+            // 메인 메뉴는 게임 배경이 투명하게 보이도록 오버레이를 최소화.
+            // 설정/기록/게임방법 패널은 자체 배경을 갖고 있어 가독성 유지.
+            var overlay = UIFactory.CreatePanel(t, "Overlay", new Color(1f, 0.97f, 0.87f, 0.15f));
             UIFactory.StretchFull((RectTransform)overlay.transform);
 
             mainMenuGroup = UIFactory.CreateFullStretchChild(t, "MainMenuGroup").gameObject;
             BuildMainMenu(mainMenuGroup.transform);
+
+            todayMissionsGroup = UIFactory.CreateFullStretchChild(t, "TodayMissionsGroup").gameObject;
+            BuildTodayMissions(todayMissionsGroup.transform);
+
+            standardInfoGroup = UIFactory.CreateFullStretchChild(t, "StandardInfoGroup").gameObject;
+            BuildStandardInfo(standardInfoGroup.transform);
 
             settingsGroup = UIFactory.CreateFullStretchChild(t, "SettingsGroup").gameObject;
             BuildSettings(settingsGroup.transform);
@@ -279,6 +329,8 @@ namespace HillyWings
         {
             currentPanel = panel;
             mainMenuGroup.SetActive(panel == Panel.MainMenu);
+            todayMissionsGroup.SetActive(panel == Panel.TodayMissions);
+            standardInfoGroup.SetActive(panel == Panel.StandardInfo);
             settingsGroup.SetActive(panel == Panel.Settings);
             howToPlayGroup.SetActive(panel == Panel.HowToPlay);
             statsGroup.SetActive(panel == Panel.Stats);
@@ -335,48 +387,220 @@ namespace HillyWings
 
         private void BuildMainMenu(Transform parent)
         {
-            var brown = new Color(0.36f, 0.24f, 0.1f);
+            var darkBrown = new Color(0.22f, 0.12f, 0.04f);
+            var white = Color.white;
 
-            var title = UIFactory.CreateText(parent, "Title", 44, brown, TextAlignmentOptions.Center, FontStyles.Bold);
+            // ── 타이틀 배너 (청록색 스크롤 배경 + 타이틀 텍스트) ─────────────────
+            var titleBanner = UIFactory.CreatePanel(parent, "TitleBanner", new Color(0.44f, 0.78f, 0.82f, 0.95f));
+            titleBannerRect = (RectTransform)titleBanner.transform;
+            var title = UIFactory.CreateText(titleBannerRect, "Title", 34, darkBrown, TextAlignmentOptions.Center, FontStyles.Bold);
             titleRect = (RectTransform)title.transform;
+            UIFactory.StretchFull(titleRect);
             title.text = "Hilly Wings";
 
-            bestText = UIFactory.CreateText(parent, "Best", 18, brown, TextAlignmentOptions.Center);
+            // 최고점수 (배너 바로 아래)
+            bestText = UIFactory.CreateText(parent, "Best", 15, new Color(0.3f, 0.18f, 0.06f, 0.9f), TextAlignmentOptions.Center);
 
-            var card = UIFactory.CreatePanel(parent, "Card", new Color(0.98f, 0.9f, 0.75f, 0.95f));
-            cardRect = (RectTransform)card.transform;
+            // ── 코인 카운터 (우상단 노란 패널) ──────────────────────────────────
+            var coinPanel = UIFactory.CreatePanel(parent, "CoinPanel", new Color(0.98f, 0.84f, 0.08f, 0.95f));
+            mainMenuCoinPanelRect = (RectTransform)coinPanel.transform;
+            mainMenuCoinText = UIFactory.CreateText(mainMenuCoinPanelRect, "CoinText", 20, darkBrown, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIFactory.StretchFull((RectTransform)mainMenuCoinText.transform);
 
-            // 오늘의 비행 버튼 (Tiny Wings TODAY 방식 — 날짜 기반 고정 지형)
-            playTodayButton = UIFactory.CreateButton(card.transform, "PlayTodayButton", "", 22, Color.white, out playTodayButtonText);
-            playTodayButton.image.color = new Color(0.86f, 0.27f, 0.27f);
+            // ── 닉네임 버튼 (클릭하면 기록 > 새 탭으로 이동) ───────────────────
+            mainMenuNicknameButton = UIFactory.CreateButton(parent, "NicknameButton", "", 32, darkBrown, out mainMenuNicknameText);
+            mainMenuNicknameButton.image.color = Color.clear;
+            mainMenuNicknameText.fontStyle = FontStyles.Bold;
+            mainMenuNicknameText.alignment = TextAlignmentOptions.Center;
+            mainMenuNicknameButton.onClick.AddListener(() =>
+            {
+                audio?.PlayClick();
+                SwitchTo(Panel.Stats);
+                SwitchStatsTab(StatsTab.Birds);
+            });
+
+            // ── 오늘의 비행 버튼 → 미션 확인 화면으로 ──────────────────────────
+            playTodayButton = UIFactory.CreateButton(parent, "PlayTodayButton", "", 26, white, out playTodayButtonText);
+            playTodayButton.image.color = new Color(0.72f, 0.26f, 0.18f, 1f);
             playTodayButton.onClick.AddListener(() =>
+            {
+                audio?.PlayClick();
+                SwitchTo(Panel.TodayMissions);
+            });
+
+            // ── 일반 비행 버튼 (대형, 갈색) ──────────────────────────────────────
+            playButton = UIFactory.CreateButton(parent, "PlayButton", "", 24, white, out playButtonText);
+            playButton.image.color = new Color(0.50f, 0.30f, 0.12f, 1f);
+            playButton.onClick.AddListener(() =>
+            {
+                audio?.PlayClick();
+                SwitchTo(Panel.StandardInfo);
+            });
+
+            // ── 하단 아이콘 버튼 (설정 / 기록 / 게임 방법) ───────────────────────
+            var iconBg = new Color(0.60f, 0.26f, 0.14f, 1f);
+
+            settingsButton = UIFactory.CreateButton(parent, "SettingsButton", "", 18, white, out settingsButtonText);
+            settingsButton.image.color = iconBg;
+            settingsButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchTo(Panel.Settings); });
+
+            statsButton = UIFactory.CreateButton(parent, "StatsButton", "", 18, white, out statsButtonText);
+            statsButton.image.color = iconBg;
+            statsButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchTo(Panel.Stats); });
+
+            howToPlayButton = UIFactory.CreateButton(parent, "HowToPlayButton", "", 18, white, out howToPlayButtonText);
+            howToPlayButton.image.color = iconBg;
+            howToPlayButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchTo(Panel.HowToPlay); });
+        }
+
+        private void BuildTodayMissions(Transform parent)
+        {
+            const int rowCount = 3;
+            var darkBrown = new Color(0.22f, 0.12f, 0.04f);
+            var teal      = new Color(0.44f, 0.78f, 0.74f, 0.95f);
+            var orange    = new Color(0.74f, 0.30f, 0.16f, 1f);
+            var white     = Color.white;
+
+            // 타이틀 배너
+            var banner = UIFactory.CreatePanel(parent, "TodayBanner", new Color(0.25f, 0.44f, 0.44f, 0.92f));
+            todayMissionsBannerRect = (RectTransform)banner.transform;
+            todayMissionsBannerText = UIFactory.CreateText(todayMissionsBannerRect, "BannerText", 24, white, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIFactory.StretchFull((RectTransform)todayMissionsBannerText.transform);
+
+            // 코인 카운터 (우상단)
+            var coinPanel = UIFactory.CreatePanel(parent, "TodayCoinPanel", new Color(0.98f, 0.84f, 0.08f, 0.95f));
+            todayMissionsCoinPanelRect = (RectTransform)coinPanel.transform;
+            todayMissionsCoinText = UIFactory.CreateText(coinPanel.transform, "TodayCoinText", 20, darkBrown, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIFactory.StretchFull((RectTransform)todayMissionsCoinText.transform);
+
+            // 미션 행 3개
+            todayMissionRowRects     = new RectTransform[rowCount];
+            todayMissionRowTexts     = new TextMeshProUGUI[rowCount];
+            todayMissionStatusImages = new Image[rowCount];
+            todayMissionStatusTexts  = new TextMeshProUGUI[rowCount];
+            todayMissionRewardRects  = new RectTransform[rowCount];
+
+            for (int i = 0; i < rowCount; i++)
+            {
+                // 행 배경 (청록색)
+                var row = UIFactory.CreatePanel(parent, $"MissionRow{i}", teal);
+                todayMissionRowRects[i] = (RectTransform)row.transform;
+
+                // 미션 텍스트 (왼쪽)
+                todayMissionRowTexts[i] = UIFactory.CreateText(row.transform, $"MissionText{i}", 17, darkBrown, TextAlignmentOptions.Left, FontStyles.Bold);
+                todayMissionRowTexts[i].overflowMode = TextOverflowModes.Ellipsis;
+
+                // 완료 상태 원 (중간-우측 경계)
+                var statusPanel = UIFactory.CreatePanel(row.transform, $"StatusPanel{i}", new Color(0.55f, 0.28f, 0.16f, 1f));
+                todayMissionStatusImages[i] = statusPanel;
+                todayMissionStatusTexts[i]  = UIFactory.CreateText(statusPanel.transform, $"StatusText{i}", 20, white, TextAlignmentOptions.Center, FontStyles.Bold);
+                UIFactory.StretchFull((RectTransform)todayMissionStatusTexts[i].transform);
+
+                // 보상 패널 (우측, 주황색, "100" 고정)
+                var rewardPanel = UIFactory.CreatePanel(row.transform, $"RewardPanel{i}", orange);
+                todayMissionRewardRects[i] = (RectTransform)rewardPanel.transform;
+                var rewardText = UIFactory.CreateText(rewardPanel.transform, $"RewardText{i}", 26, white, TextAlignmentOptions.Center, FontStyles.Bold);
+                UIFactory.StretchFull((RectTransform)rewardText.transform);
+                rewardText.text = "100";
+            }
+
+            // 큰 플레이 버튼 (가운데 아래, 정사각형으로 원형 느낌)
+            todayMissionsPlayButton = UIFactory.CreateButton(parent, "TodayPlayButton", "▶", 42, white, out todayMissionsPlayButtonText);
+            todayMissionsPlayButton.image.color = new Color(0.74f, 0.30f, 0.16f, 1f);
+            todayMissionsPlayButton.onClick.AddListener(() =>
             {
                 audio?.PlayClick();
                 GameManager.Instance.BeginRun(GameManager.TodaySeed());
             });
 
-            // 일반 비행 버튼 (매 런 랜덤 씨앗)
-            playButton = UIFactory.CreateButton(card.transform, "PlayButton", "", 20, Color.white, out playButtonText);
-            playButton.image.color = new Color(0.93f, 0.50f, 0.18f);
-            playButton.onClick.AddListener(() =>
+            // 뒤로(홈) 버튼 — 하단 왼쪽
+            todayMissionsBackButton = UIFactory.CreateButton(parent, "TodayBackButton", "", 18, white, out todayMissionsBackButtonText);
+            todayMissionsBackButton.image.color = new Color(0.60f, 0.26f, 0.14f, 1f);
+            todayMissionsBackButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchTo(Panel.MainMenu); });
+        }
+
+        private void BuildStandardInfo(Transform parent)
+        {
+            const int goalCount = 3;
+            var darkBrown = new Color(0.22f, 0.12f, 0.04f);
+            var teal      = new Color(0.44f, 0.78f, 0.74f, 0.95f);
+            var white     = Color.white;
+
+            // 타이틀 배너 (청록 계열 짙은 색)
+            var banner = UIFactory.CreatePanel(parent, "StandardBanner", new Color(0.25f, 0.44f, 0.44f, 0.92f));
+            var bannerRect = (RectTransform)banner.transform;
+            var bannerText = UIFactory.CreateText(bannerRect, "BannerText", 24, white, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIFactory.StretchFull((RectTransform)bannerText.transform);
+            bannerText.text = "Nest Multiplier";
+
+            // 코인 카운터 (우상단)
+            var coinPanel = UIFactory.CreatePanel(parent, "StandardCoinPanel", new Color(0.98f, 0.84f, 0.08f, 0.95f));
+            standardInfoCoinPanelRect = (RectTransform)coinPanel.transform;
+            standardInfoCoinText = UIFactory.CreateText(coinPanel.transform, "StandardCoinText", 20, darkBrown, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIFactory.StretchFull((RectTransform)standardInfoCoinText.transform);
+
+            // 카드 배경 (청록색)
+            var card = UIFactory.CreatePanel(parent, "StandardCard", teal);
+            standardInfoCardRect = (RectTransform)card.transform;
+
+            // 배수 헤더 텍스트 "Nest Multiplier" (이탤릭 소제목)
+            standardInfoMultiplierLabelText = UIFactory.CreateText(standardInfoCardRect, "MultiplierLabel", 18, darkBrown, TextAlignmentOptions.Center, FontStyles.Italic);
+            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierLabelText.transform, 20f, 14f, 400f, 28f);
+
+            // 큰 배수 값 텍스트 "Score X12"
+            standardInfoMultiplierValueText = UIFactory.CreateText(standardInfoCardRect, "MultiplierValue", 42, darkBrown, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierValueText.transform, 10f, 46f, 420f, 56f);
+
+            // "For the next nest:" 섹션 헤더
+            standardInfoNestHeaderText = UIFactory.CreateText(standardInfoCardRect, "NestHeader", 17, darkBrown, TextAlignmentOptions.Left);
+            UIFactory.SetTopLeft((RectTransform)standardInfoNestHeaderText.transform, 20f, 112f, 400f, 26f);
+
+            // 목표 행 3개
+            standardInfoGoalRects       = new RectTransform[goalCount];
+            standardInfoGoalStatusImages = new Image[goalCount];
+            standardInfoGoalStatusTexts  = new TextMeshProUGUI[goalCount];
+            standardInfoGoalTexts        = new TextMeshProUGUI[goalCount];
+
+            const float goalRowH = 46f, goalRowGap = 10f, circleSz = 32f;
+            float goalRowsTop = 148f;
+            for (int i = 0; i < goalCount; i++)
+            {
+                float rowY = goalRowsTop + i * (goalRowH + goalRowGap);
+                var row = UIFactory.CreatePanel(standardInfoCardRect, $"GoalRow{i}", new Color(0f, 0f, 0f, 0.07f));
+                standardInfoGoalRects[i] = (RectTransform)row.transform;
+                UIFactory.SetTopLeft(standardInfoGoalRects[i], 12f, rowY, 416f, goalRowH);
+
+                // 완료 상태 원
+                var statusPanel = UIFactory.CreatePanel(row.transform, $"GoalStatus{i}", new Color(0.60f, 0.60f, 0.60f, 0.3f));
+                standardInfoGoalStatusImages[i] = statusPanel;
+                UIFactory.SetTopLeft((RectTransform)statusPanel.transform, (goalRowH - circleSz) * 0.5f, (goalRowH - circleSz) * 0.5f, circleSz, circleSz);
+                standardInfoGoalStatusTexts[i] = UIFactory.CreateText(statusPanel.transform, $"GoalStatusText{i}", 18, white, TextAlignmentOptions.Center, FontStyles.Bold);
+                UIFactory.StretchFull((RectTransform)standardInfoGoalStatusTexts[i].transform);
+                standardInfoGoalStatusTexts[i].text = "?";
+
+                // 목표 설명 텍스트
+                standardInfoGoalTexts[i] = UIFactory.CreateText(row.transform, $"GoalText{i}", 16, darkBrown, TextAlignmentOptions.Left, FontStyles.Bold);
+                standardInfoGoalTexts[i].overflowMode = TextOverflowModes.Ellipsis;
+                UIFactory.SetTopLeft((RectTransform)standardInfoGoalTexts[i].transform, goalRowH + 4f, (goalRowH - 24f) * 0.5f, 416f - goalRowH - 20f, 24f);
+            }
+
+            // 푸터 "No Perks in Standard mode!" (이탤릭 소문자)
+            standardInfoFooterText = UIFactory.CreateText(standardInfoCardRect, "Footer", 15, new Color(0.35f, 0.20f, 0.10f), TextAlignmentOptions.Center, FontStyles.Italic);
+            UIFactory.SetTopLeft((RectTransform)standardInfoFooterText.transform, 10f, goalRowsTop + goalCount * (goalRowH + goalRowGap) + 6f, 420f, 24f);
+
+            // 큰 플레이 버튼 (가운데 아래, 정사각형으로 원형 느낌)
+            standardInfoPlayButton = UIFactory.CreateButton(parent, "StandardPlayButton", "▶", 42, white, out standardInfoPlayButtonText);
+            standardInfoPlayButton.image.color = new Color(0.74f, 0.30f, 0.16f, 1f);
+            standardInfoPlayButton.onClick.AddListener(() =>
             {
                 audio?.PlayClick();
                 GameManager.Instance.BeginRun();
             });
 
-            var secondaryColor = new Color(0.93f, 0.66f, 0.35f);
-
-            settingsButton = UIFactory.CreateButton(card.transform, "SettingsButton", "", 17, brown, out settingsButtonText);
-            settingsButton.image.color = secondaryColor;
-            settingsButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchTo(Panel.Settings); });
-
-            statsButton = UIFactory.CreateButton(card.transform, "StatsButton", "", 17, brown, out statsButtonText);
-            statsButton.image.color = secondaryColor;
-            statsButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchTo(Panel.Stats); });
-
-            howToPlayButton = UIFactory.CreateButton(card.transform, "HowToPlayButton", "", 17, brown, out howToPlayButtonText);
-            howToPlayButton.image.color = secondaryColor;
-            howToPlayButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchTo(Panel.HowToPlay); });
+            // 뒤로(홈) 버튼 — 하단 왼쪽
+            standardInfoBackButton = UIFactory.CreateButton(parent, "StandardBackButton", "", 18, white, out standardInfoBackButtonText);
+            standardInfoBackButton.image.color = new Color(0.60f, 0.26f, 0.14f, 1f);
+            standardInfoBackButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchTo(Panel.MainMenu); });
         }
 
         private void BuildSettings(Transform parent)
@@ -727,34 +951,139 @@ namespace HillyWings
             float cy = Screen.height * 0.5f;
 
             ReflowMainMenu(cx, cy);
+            ReflowTodayMissions(cx, cy);
+            ReflowStandardInfo(cx, cy);
             ReflowSettings(cx, cy);
             ReflowHowToPlay(cx, cy);
             ReflowStats(cx, cy);
         }
 
-        // PLAY 버튼이 있는 카드가 화면 정중앙에 오도록 배치 — cardY는
-        // SetTopLeft 기준(카드 윗변)이라 cardH/2를 빼야 카드의 실제 중심이
-        // cy(화면 세로 중앙)에 정확히 맞음. 예전엔 cy - 82로 고정해뒀는데
-        // 이건 카드 윗변 위치였지 중심이 아니라서 카드가 중앙보다 아래로
-        // 쏠려 있었음 — 이 버그 때문에 다시 조정.
+        // 참조 이미지(Tiny Wings Day Trip) 스타일 레이아웃:
+        //  - 타이틀 배너: 상단 중앙
+        //  - 코인 카운터: 우상단
+        //  - 닉네임: 화면 중앙 위
+        //  - 플레이 버튼 2개: 중하단 큰 가로형
+        //  - 아이콘 버튼 3개: 하단 좌/우 배치
         private void ReflowMainMenu(float cx, float cy)
         {
-            // TODAY/STANDARD 버튼 추가로 카드 높이 확장
-            const float cardW = 300f, cardH = 318f;
-            float cardX = cx - cardW * 0.5f;
-            float cardY = cy - cardH * 0.5f;
-            float btnW = cardW - 40f;
+            float sw = Screen.width;
+            float sh = Screen.height;
 
-            UIFactory.SetTopLeftCentered(titleRect, cx - 300f, cardY - 158f, 600f, 60f);
-            UIFactory.SetTopLeftCentered((RectTransform)bestText.transform, cx - 300f, cardY - 88f, 600f, 26f);
-            UIFactory.SetTopLeft(cardRect, cardX, cardY, cardW, cardH);
+            // 타이틀 배너 (상단 중앙)
+            const float bannerW = 460f, bannerH = 68f;
+            float bannerY = sh * 0.06f;
+            UIFactory.SetTopLeftCentered(titleBannerRect, cx - bannerW * 0.5f, bannerY, bannerW, bannerH);
+            UIFactory.SetTopLeftCentered((RectTransform)bestText.transform, cx - 200f, bannerY + bannerH + 4f, 400f, 22f);
 
-            // 카드 내부 좌표 기준
-            UIFactory.SetTopLeft((RectTransform)playTodayButton.transform, 20f, 14f,  btnW, 54f);
-            UIFactory.SetTopLeft((RectTransform)playButton.transform,      20f, 76f,  btnW, 48f);
-            UIFactory.SetTopLeft((RectTransform)settingsButton.transform,  20f, 134f, btnW, 44f);
-            UIFactory.SetTopLeft((RectTransform)statsButton.transform,     20f, 186f, btnW, 44f);
-            UIFactory.SetTopLeft((RectTransform)howToPlayButton.transform, 20f, 238f, btnW, 44f);
+            // 코인 카운터 (우상단)
+            const float coinW = 185f, coinH = 50f;
+            UIFactory.SetTopLeft(mainMenuCoinPanelRect, sw - coinW - 20f, 20f, coinW, coinH);
+
+            // 닉네임 (화면 중앙 위)
+            UIFactory.SetTopLeftCentered((RectTransform)mainMenuNicknameButton.transform, cx - 230f, sh * 0.34f, 460f, 52f);
+
+            // 플레이 버튼 (대형, 중앙)
+            const float btnW = 380f, btnH = 68f;
+            UIFactory.SetTopLeftCentered((RectTransform)playTodayButton.transform, cx - btnW * 0.5f, sh * 0.52f, btnW, btnH);
+            UIFactory.SetTopLeftCentered((RectTransform)playButton.transform,      cx - btnW * 0.5f, sh * 0.65f, btnW, btnH);
+
+            // 하단 아이콘 버튼 (정사각형, 왼쪽에 설정 / 오른쪽에 기록·게임방법)
+            const float iconSz = 70f;
+            float iconY = sh - iconSz - 26f;
+            UIFactory.SetTopLeftCentered((RectTransform)settingsButton.transform,  40f + iconSz * 0.5f,                        iconY, iconSz, iconSz);
+            UIFactory.SetTopLeftCentered((RectTransform)statsButton.transform,     sw - 40f - iconSz * 1.5f - 14f,             iconY, iconSz, iconSz);
+            UIFactory.SetTopLeftCentered((RectTransform)howToPlayButton.transform, sw - 40f - iconSz * 0.5f,                   iconY, iconSz, iconSz);
+        }
+
+        private void ReflowTodayMissions(float cx, float cy)
+        {
+            float sw = Screen.width;
+            float sh = Screen.height;
+            const int rowCount = 3;
+
+            // 타이틀 배너 (상단 중앙)
+            const float bannerW = 480f, bannerH = 54f;
+            UIFactory.SetTopLeftCentered(todayMissionsBannerRect, cx - bannerW * 0.5f, sh * 0.05f, bannerW, bannerH);
+
+            // 코인 카운터 (우상단)
+            const float coinW = 185f, coinH = 50f;
+            UIFactory.SetTopLeft(todayMissionsCoinPanelRect, sw - coinW - 20f, 20f, coinW, coinH);
+
+            // 미션 행들 (중앙)
+            const float rowW = 580f, rowH = 76f, rowGap = 14f;
+            float rowsTop = sh * 0.22f;
+            const float statusSz = 56f, rewardW = 90f;
+            float textW = rowW - statusSz - rewardW - 24f;
+
+            for (int i = 0; i < rowCount; i++)
+            {
+                float rowY = rowsTop + i * (rowH + rowGap);
+                UIFactory.SetTopLeftCentered(todayMissionRowRects[i], cx - rowW * 0.5f, rowY, rowW, rowH);
+
+                // 행 내부 — 로컬 좌표(부모 행 패널의 좌상단 기준)
+                UIFactory.SetTopLeft((RectTransform)todayMissionRowTexts[i].transform,  14f, (rowH - 44f) * 0.5f, textW, 44f);
+                UIFactory.SetTopLeft((RectTransform)todayMissionStatusImages[i].transform, textW + 14f, (rowH - statusSz) * 0.5f, statusSz, statusSz);
+                UIFactory.SetTopLeft(todayMissionRewardRects[i], rowW - rewardW, 0f, rewardW, rowH);
+            }
+
+            // 큰 플레이 버튼 (가운데 아래)
+            const float playBtnSz = 100f;
+            UIFactory.SetTopLeftCentered((RectTransform)todayMissionsPlayButton.transform, cx - playBtnSz * 0.5f, sh * 0.72f, playBtnSz, playBtnSz);
+
+            // 홈(뒤로) 버튼 (하단 왼쪽)
+            const float backBtnSz = 70f;
+            UIFactory.SetTopLeftCentered((RectTransform)todayMissionsBackButton.transform, 40f + backBtnSz * 0.5f, sh - backBtnSz - 26f, backBtnSz, backBtnSz);
+        }
+
+        private void ReflowStandardInfo(float cx, float cy)
+        {
+            float sw = Screen.width;
+            float sh = Screen.height;
+
+            // 타이틀 배너 (상단 중앙) — 카드 위에 걸쳐 있는 느낌
+            const float bannerW = 480f, bannerH = 54f;
+            float bannerY = sh * 0.05f;
+            // 배너는 BuildStandardInfo에서 로컬 변수로 만들어서 여기서 직접 접근 불가.
+            // 대신 카드 첫 번째 자식으로 접근하거나, 별도 필드 없이 카드 배너를 카드 안에 포함.
+            // 현재 구현은 카드 내 텍스트만 사용하고 배너는 카드 상단 색상으로 처리.
+
+            // 카드 (중앙 배치)
+            const float cardW = 440f;
+            const int goalCount = 3;
+            const float goalRowH = 46f, goalRowGap = 10f;
+            float cardContentH = 148f + goalCount * (goalRowH + goalRowGap) + 40f;
+            float cardH = cardContentH + 16f;
+            float cardTop = sh * 0.14f;
+            UIFactory.SetTopLeft(standardInfoCardRect, cx - cardW * 0.5f, cardTop, cardW, cardH);
+
+            // 카드 내부 요소들은 BuildStandardInfo에서 로컬 좌표로 이미 배치됨.
+            // 멀티플라이어 레이블/값 텍스트 너비를 카드 폭에 맞게 갱신
+            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierLabelText.transform, 20f, 14f, cardW - 40f, 28f);
+            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierValueText.transform, 10f, 46f, cardW - 20f, 56f);
+            UIFactory.SetTopLeft((RectTransform)standardInfoNestHeaderText.transform, 20f, 112f, cardW - 40f, 26f);
+
+            float goalRowsTop = 148f;
+            for (int i = 0; i < goalCount; i++)
+            {
+                if (standardInfoGoalRects == null || i >= standardInfoGoalRects.Length) break;
+                float rowY = goalRowsTop + i * (goalRowH + goalRowGap);
+                UIFactory.SetTopLeft(standardInfoGoalRects[i], 12f, rowY, cardW - 24f, goalRowH);
+                float textW = cardW - 24f - goalRowH - 20f;
+                UIFactory.SetTopLeft((RectTransform)standardInfoGoalTexts[i].transform, goalRowH + 4f, (goalRowH - 24f) * 0.5f, textW, 24f);
+            }
+            UIFactory.SetTopLeft((RectTransform)standardInfoFooterText.transform, 10f, goalRowsTop + goalCount * (goalRowH + goalRowGap) + 6f, cardW - 20f, 24f);
+
+            // 코인 카운터 (우상단)
+            const float coinW = 185f, coinH = 50f;
+            UIFactory.SetTopLeft(standardInfoCoinPanelRect, sw - coinW - 20f, 20f, coinW, coinH);
+
+            // 큰 플레이 버튼 (가운데 아래)
+            const float playBtnSz = 100f;
+            UIFactory.SetTopLeftCentered((RectTransform)standardInfoPlayButton.transform, cx - playBtnSz * 0.5f, cardTop + cardH + 32f, playBtnSz, playBtnSz);
+
+            // 홈(뒤로) 버튼 (하단 왼쪽)
+            const float backBtnSz = 70f;
+            UIFactory.SetTopLeftCentered((RectTransform)standardInfoBackButton.transform, 40f + backBtnSz * 0.5f, sh - backBtnSz - 26f, backBtnSz, backBtnSz);
         }
 
         private void ReflowSettings(float cx, float cy)
@@ -950,11 +1279,27 @@ namespace HillyWings
         // "로그인"/"회원가입" 라벨)은 RefreshContent() 쪽에서 처리.
         private void RefreshStaticLabels()
         {
-            playTodayButtonText.text = Localization.Get("menu.playToday");
-            playButtonText.text      = Localization.Get("menu.playStandard");
-            settingsButtonText.text  = Localization.Get("menu.settings");
-            statsButtonText.text     = Localization.Get("menu.stats");
-            howToPlayButtonText.text = Localization.Get("menu.howToPlay");
+            // 플레이 버튼: ▶ 접두사로 즉각적인 액션 느낌 강조
+            playTodayButtonText.text = "▶  " + Localization.Get("menu.playToday");
+            playButtonText.text      = "▶  " + Localization.Get("menu.playStandard");
+            // 아이콘 버튼: 작은 정사각형이라 짧은 텍스트만 들어감
+            settingsButtonText.text  = Localization.Current == Language.Korean ? "설정" : "Config";
+            statsButtonText.text     = Localization.Current == Language.Korean ? "기록" : "Stats";
+            howToPlayButtonText.text = Localization.Current == Language.Korean ? "도움" : "Help";
+
+            // 오늘의 미션 패널
+            if (todayMissionsBannerText != null)
+                todayMissionsBannerText.text = Localization.Current == Language.Korean ? "· 오늘의 미션 ·" : "· Daily Missions ·";
+            if (todayMissionsBackButtonText != null)
+                todayMissionsBackButtonText.text = Localization.Current == Language.Korean ? "홈" : "Home";
+
+            // 일반 플레이 정보 패널
+            if (standardInfoBackButtonText != null)
+                standardInfoBackButtonText.text = Localization.Current == Language.Korean ? "홈" : "Home";
+            if (standardInfoNestHeaderText != null)
+                standardInfoNestHeaderText.text = Localization.Current == Language.Korean ? "다음 둥지 목표:" : "For the next nest:";
+            if (standardInfoFooterText != null)
+                standardInfoFooterText.text = Localization.Current == Language.Korean ? "일반 모드에서는 Perk가 적용되지 않습니다!" : "No Perks in Standard mode!";
 
             musicLabelText.text = Localization.Get("settings.music");
             sfxLabelText.text = Localization.Get("settings.sfx");
@@ -999,14 +1344,95 @@ namespace HillyWings
                 bestText.gameObject.SetActive(false);
             }
 
+            // 메인 메뉴 코인 카운터 갱신
+            if (mainMenuCoinText != null)
+                mainMenuCoinText.text = wallet != null ? $"● {wallet.Coins:N0}" : "● 0";
+
+            // 메인 메뉴 닉네임 갱신
+            if (mainMenuNicknameText != null && profile != null)
+                mainMenuNicknameText.text = profile.Nickname;
+
             switch (currentPanel)
             {
+                case Panel.TodayMissions:
+                    RefreshTodayMissions();
+                    break;
+                case Panel.StandardInfo:
+                    RefreshStandardInfo();
+                    break;
                 case Panel.Settings:
                     RefreshSettings();
                     break;
                 case Panel.Stats:
                     RefreshStats();
                     break;
+            }
+        }
+
+        private void RefreshStandardInfo()
+        {
+            if (standardInfoCoinText != null)
+                standardInfoCoinText.text = wallet != null ? $"● {wallet.Coins:N0}" : "● 0";
+
+            // 현재 배수 값 표시
+            if (standardInfoMultiplierLabelText != null)
+                standardInfoMultiplierLabelText.text = "Nest Multiplier";
+            if (standardInfoMultiplierValueText != null)
+            {
+                int mult = GameManager.Instance != null ? GameManager.Instance.Multiplier : 10;
+                standardInfoMultiplierValueText.text = $"Score X{mult}";
+            }
+
+            if (nestMultiplier == null) return;
+            var missions = nestMultiplier.ActiveMissions;
+            for (int i = 0; i < standardInfoGoalRects.Length; i++)
+            {
+                if (i >= missions.Length)
+                {
+                    standardInfoGoalRects[i].gameObject.SetActive(false);
+                    continue;
+                }
+                standardInfoGoalRects[i].gameObject.SetActive(true);
+                float progress = nestMultiplier.GetProgress(missions[i]);
+                bool done = progress >= missions[i].Target;
+
+                standardInfoGoalTexts[i].text = missions[i].Description;
+                standardInfoGoalStatusTexts[i].text = done ? "O" : "?";
+                standardInfoGoalStatusImages[i].color = done
+                    ? new Color(0.20f, 0.60f, 0.25f, 1f)   // 완료: 초록
+                    : new Color(0.60f, 0.60f, 0.60f, 0.3f); // 미완료: 반투명 회색
+            }
+        }
+
+        private void RefreshTodayMissions()
+        {
+            if (todayMissionsCoinText != null)
+                todayMissionsCoinText.text = wallet != null ? $"● {wallet.Coins:N0}" : "● 0";
+
+            if (dailyMissions == null) return;
+            var missions = dailyMissions.ActiveMissions;
+            for (int i = 0; i < todayMissionRowRects.Length; i++)
+            {
+                if (i >= missions.Length)
+                {
+                    todayMissionRowRects[i].gameObject.SetActive(false);
+                    continue;
+                }
+                todayMissionRowRects[i].gameObject.SetActive(true);
+                bool done = i < dailyMissions.Completed.Length && dailyMissions.Completed[i];
+                int prog  = i < dailyMissions.Progress.Length  ? dailyMissions.Progress[i]  : 0;
+
+                // 미션 텍스트: 설명 + 진행 상황
+                string desc = missions[i].Description;
+                if (!done && missions[i].Target > 1)
+                    desc += $"  ({prog}/{missions[i].Target})";
+                todayMissionRowTexts[i].text = desc;
+
+                // 완료 여부: 완료=진한 갈색 원 "O", 미완료=반투명 회색 원 "?"
+                todayMissionStatusTexts[i].text  = done ? "O" : "?";
+                todayMissionStatusImages[i].color = done
+                    ? new Color(0.55f, 0.28f, 0.16f, 1f)
+                    : new Color(0.70f, 0.70f, 0.70f, 0.35f);
             }
         }
 

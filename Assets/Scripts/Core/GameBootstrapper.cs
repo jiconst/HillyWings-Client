@@ -239,6 +239,7 @@ namespace HillyWings
             startScreen.Bind(wallet, dailyMissions, collection, leaderboard, audio, profile, auth);
             startScreen.BindLevel(playerLevel);
             startScreen.BindRanking(ranking);
+            startScreen.BindNest(nest);
 
             var dayOverScreen = gameObject.AddComponent<DayOverScreen>();
             dayOverScreen.Bind(score, slideJudge, cloudSpawner, fever, gm, wallet, nest, audio, auth);
