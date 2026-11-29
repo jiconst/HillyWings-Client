@@ -12,7 +12,7 @@ namespace HillyWings
     // 풀의 모든 새가 공유하는 병아리 특징, BirdDefinition의 일부가 아님.
     public class BirdVisual : MonoBehaviour
     {
-        [SerializeField] private int textureSize = 64;
+        [SerializeField] private int textureSize = 96;
         [SerializeField] private Color bodyColor = new Color(1f, 0.86f, 0.25f);
         [SerializeField] private Color bellyColor = new Color(1f, 0.97f, 0.82f);
         [SerializeField] private Color beakColor = new Color(1f, 0.55f, 0.15f);
@@ -36,10 +36,10 @@ namespace HillyWings
             var wingGO = new GameObject("Wing");
             wingGO.transform.SetParent(transform, false);
             wingTransform = wingGO.transform;
-            wingTransform.localPosition = new Vector3(-3f, -1f, 0f);
+            wingTransform.localPosition = new Vector3(-4.5f, -1.5f, 0f);
 
             wingRenderer = wingGO.AddComponent<SpriteRenderer>();
-            wingRenderer.sprite = ProceduralSprite.CreateEllipse(18, 12, wingColor);
+            wingRenderer.sprite = ProceduralSprite.CreateEllipse(27, 18, wingColor);
             wingRenderer.sortingOrder = 9;
         }
 
@@ -64,7 +64,7 @@ namespace HillyWings
             wingColor = bird.WingColor;
 
             bodyRenderer.sprite = BuildBodySprite();
-            wingRenderer.sprite = ProceduralSprite.CreateEllipse(18, 12, wingColor);
+            wingRenderer.sprite = ProceduralSprite.CreateEllipse(27, 18, wingColor);
         }
 
         private void Update()
@@ -72,7 +72,7 @@ namespace HillyWings
             bool onGround = controller != null && controller.OnGround;
             float amplitude = onGround ? 1f : 3f;
             float flap = Mathf.Sin(Time.time * 22f) * amplitude;
-            wingTransform.localPosition = new Vector3(-3f, -1f + flap * 0.15f, 0f);
+            wingTransform.localPosition = new Vector3(-4.5f, -1.5f + flap * 0.22f, 0f);
             wingTransform.localRotation = Quaternion.Euler(0f, 0f, -20f + flap * 4f);
         }
 

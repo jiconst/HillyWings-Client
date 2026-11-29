@@ -61,17 +61,17 @@ namespace HillyWings
             this.viewHeight = viewHeight;
             baseY = viewHeight * 0.66f;
 
-            // Island 1-3: 넓고 완만한 범위 → 여유 있는 리듬, 큰 굴곡 없이 흐르듯 주행
-            easyMinHalfWave = viewHeight * 0.65f;
-            easyMaxHalfWave = viewHeight * 0.82f;
-            easyMinAmp      = viewHeight * 0.08f;
-            easyMaxAmp      = viewHeight * 0.11f;
+            // Island 1-3: Tiny Wings 스타일 큰 언덕 — 화면 1/3 이상을 차지하는 넓고 높은 굴곡
+            easyMinHalfWave = viewHeight * 0.68f;
+            easyMaxHalfWave = viewHeight * 0.95f;
+            easyMinAmp      = viewHeight * 0.15f;
+            easyMaxAmp      = viewHeight * 0.22f;
 
-            // Island 6+: 극단적으로 넓은 범위 → 짧고 가파른 언덕과 길고 완만한 언덕이 혼재
-            hardMinHalfWave = viewHeight * 0.24f;
-            hardMaxHalfWave = viewHeight * 0.60f;
-            hardMinAmp      = viewHeight * 0.08f;
-            hardMaxAmp      = viewHeight * 0.22f;
+            // Island 6+: 넓은 범위 → 짧고 가파른 언덕과 길고 완만한 언덕이 혼재
+            hardMinHalfWave = viewHeight * 0.28f;
+            hardMaxHalfWave = viewHeight * 0.65f;
+            hardMinAmp      = viewHeight * 0.11f;
+            hardMaxAmp      = viewHeight * 0.27f;
 
             float startMaxHalf = easyMaxHalfWave;
             // 시작 지점: 새가 평지에서 안전하게 스폰되도록 짧은 평지 구간 확보

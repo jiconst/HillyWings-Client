@@ -107,12 +107,14 @@ namespace HillyWings
 
                 float t = Mathf.Clamp01((canvasY - bandTop) / bandRange);
                 Color hillColor = SampleBand(t, top, band0, band1, band2);
-                // 파스텔 줄무늬: 지형 높이에 따른 미세한 밝기 파동 → 수평 무늬 질감
-                float stripe = Mathf.Sin(canvasY * 0.055f) * 0.045f;
+                // Tiny Wings 스타일 대각 줄무늬: X(스크롤 무관 worldX)와 Y의 조합으로 언덕
+                // 경사 방향에 대략 수직인 대각선 무늬 생성. 주기 ≈ 390 canvas unit.
+                float stripePhase = (worldX * 0.65f - canvasY * 0.35f) * 0.016f;
+                float stripe = Mathf.Sin(stripePhase) * 0.11f;
                 hillColor = new Color(
                     Mathf.Clamp01(hillColor.r + stripe),
                     Mathf.Clamp01(hillColor.g + stripe),
-                    Mathf.Clamp01(hillColor.b + stripe),
+                    Mathf.Clamp01(hillColor.b + stripe * 0.7f), // 파란 채널은 약하게 → 따뜻한 줄무늬 느낌
                     hillColor.a
                 );
                 colorBuffer.Add(hillColor);
