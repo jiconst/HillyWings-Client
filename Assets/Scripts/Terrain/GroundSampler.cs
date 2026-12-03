@@ -45,9 +45,9 @@ namespace HillyWings
 
         // 섬 끝 전환 구간 파라미터 — 긴 하강 → 골짜기(가속) → 오르막 발사대(발사) 강제 지형.
         // BalloonField의 ValleyOffset / PeakOffset 과 반드시 동기화할 것.
-        private const float TransitionTriggerDist  = 7000f;  // 경계 앞 이 거리에 들어오면 삽입 시작
-        private const float TransitionValleyOffset = 5000f;  // 경계 앞 이 거리에 골짜기 바닥 배치
-        private const float TransitionPeakOffset   = 500f;   // 경계 앞 이 거리에 발사대 정점 배치
+        private const float TransitionTriggerDist  = 3500f;  // 경계 앞 이 거리에 들어오면 삽입 시작
+        private const float TransitionValleyOffset = 2500f;  // 경계 앞 이 거리에 골짜기 바닥 배치
+        private const float TransitionPeakOffset   = 250f;   // 경계 앞 이 거리에 발사대 정점 배치
         private const float TransitionValleyAmpRatio = 0.33f; // 골짜기 깊이 (viewHeight 대비 비율)
         private const float TransitionPeakAmpRatio   = 0.28f; // 발사대 높이 (viewHeight 대비 비율)
 
@@ -62,17 +62,30 @@ namespace HillyWings
             baseY = viewHeight * 0.66f;
 
             // Island 1-3: Tiny Wings 스타일 큰 언덕 — 화면 1/3 이상을 차지하는 넓고 높은 굴곡
-            easyMinHalfWave = viewHeight * 0.68f;
-            easyMaxHalfWave = viewHeight * 0.95f;
-            easyMinAmp      = viewHeight * 0.15f;
-            easyMaxAmp      = viewHeight * 0.22f;
+            // easyMinHalfWave = viewHeight * 0.68f;
+            // easyMaxHalfWave = viewHeight * 0.95f;
+            // easyMinAmp      = viewHeight * 0.15f;
+            // easyMaxAmp      = viewHeight * 0.22f;
 
             // Island 6+: 넓은 범위 → 짧고 가파른 언덕과 길고 완만한 언덕이 혼재
-            hardMinHalfWave = viewHeight * 0.28f;
-            hardMaxHalfWave = viewHeight * 0.65f;
-            hardMinAmp      = viewHeight * 0.11f;
-            hardMaxAmp      = viewHeight * 0.27f;
+            // hardMinHalfWave = viewHeight * 0.28f;
+            // hardMaxHalfWave = viewHeight * 0.65f;
+            // hardMinAmp      = viewHeight * 0.11f;
+            // hardMaxAmp      = viewHeight * 0.27f;
 
+            // Island 1-2: 반파장·진폭 모두 좁은 범위 → 일정한 리듬, 초보자도 패턴 파악 가능
+            easyMinHalfWave = viewHeight * 0.40f;
+            easyMaxHalfWave = viewHeight * 0.44f;
+            easyMinAmp      = viewHeight * 0.11f;
+            easyMaxAmp      = viewHeight * 0.13f;
+
+            // Island 6+: 극단적으로 넓은 범위 → 짧고 가파른 언덕과 길고 완만한 언덕이 혼재
+            hardMinHalfWave = viewHeight * 0.24f;
+            hardMaxHalfWave = viewHeight * 0.60f;
+            hardMinAmp      = viewHeight * 0.08f;
+            hardMaxAmp      = viewHeight * 0.22f;
+            
+            
             float startMaxHalf = easyMaxHalfWave;
             // 시작 지점: 새가 평지에서 안전하게 스폰되도록 짧은 평지 구간 확보
             points.Add(new ControlPoint { X = -startMaxHalf * 2f, Y = baseY });

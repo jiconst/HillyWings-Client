@@ -42,7 +42,7 @@ namespace HillyWings
         public float TotalAirborneTime { get; private set; }
         // Sky Flight 오브 버프 활성 여부 -- CameraZoom이 빠른 줌아웃 전환에 사용.
         public bool IsSkyFlightActive => physics.IsSkyFlightActive;
-        // 섬 전환 비행 활성 여부 — TerrainGenerator 가 언덕을 숨기는 용도로 사용.
+        // 섬 전환 비행 활성 여부
         public bool IsIslandFlightActive { get; private set; }
         // 섬 전환 비행이 끝날 때 DayCycle 되감기에 쓸 비행 지속 시간 기록
         private float islandFlightDuration;

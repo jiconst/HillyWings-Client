@@ -10,8 +10,8 @@ namespace HillyWings
     // 비행 시간만큼 낮을 되감아 긴장감을 완화해 준다.
     public class IslandFlightController : MonoBehaviour
     {
-        // 섬 경계 앞 이 거리 안에 있을 때 발동 허용
-        [SerializeField] private float launchZoneDist = 2200f;
+        // 섬 경계 앞 이 거리 안에 있을 때 발동 허용 (GroundSampler.TransitionPeakOffset + 여유)
+        [SerializeField] private float launchZoneDist = 1000f;
         // 발동 최소 속도 — 적당히 빠를 때만 비행 연출을 준다
         [SerializeField] private float minTriggerSpeed = 420f;
         // 비행 지속 시간(초)

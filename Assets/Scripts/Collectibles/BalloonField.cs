@@ -19,8 +19,8 @@ namespace HillyWings
 
         // GroundSampler TransitionValleyOffset / TransitionPeakOffset 과 동기화
         private const float IslandLength    = 25000f;
-        private const float ValleyOffset    = 5000f;  // 경계 앞 골짜기 거리
-        private const float PeakOffset      = 500f;   // 경계 앞 정점 거리
+        private const float ValleyOffset    = 2500f;  // 경계 앞 골짜기 거리 (GroundSampler.TransitionValleyOffset 과 동기화)
+        private const float PeakOffset      = 250f;   // 경계 앞 정점 거리 (GroundSampler.TransitionPeakOffset 과 동기화)
         private const int   BalloonsPerRamp = 7;      // 오르막 구간당 풍선 수
         private const float BalloonRadius   = 24f;
 

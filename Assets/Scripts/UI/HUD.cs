@@ -394,8 +394,15 @@ namespace HillyWings
             BuildNestPanel(t);
             BuildFeverBadge(t);
             BuildIslandBanner(t);
-            BuildToastPool(t);
-            BuildPickupToastPool(t);
+
+            // 토스트 전용 중첩 Canvas — 텍스트 변경 시 메인 HUD 캔버스 리빌드에서 격리.
+            var toastCanvasGO = new GameObject("ToastCanvas");
+            toastCanvasGO.transform.SetParent(t, false);
+            toastCanvasGO.AddComponent<Canvas>();
+            var toastParent = toastCanvasGO.transform;
+            BuildToastPool(toastParent);
+            BuildPickupToastPool(toastParent);
+
             BuildDebugText(t);
             BuildPauseButton(t);
             BuildPauseOverlay(t);
@@ -511,7 +518,13 @@ namespace HillyWings
             {
                 var text = UIFactory.CreateText(parent, $"Toast{i}", 26, Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
                 toastPool[i] = text;
-                text.gameObject.SetActive(false);
+                // 폰트 아틀라스 프리워밍 — 첫 출력 시 스터터 방지
+                text.text = "GREAT SLIDE x3! +999  FEVER TRIGGERED!";
+                text.ForceMeshUpdate();
+                var c = Color.white;
+                c.a = 0f;
+                text.color = c;
+                text.text = "";
             }
         }
 
@@ -521,7 +534,12 @@ namespace HillyWings
             {
                 var text = UIFactory.CreateText(parent, $"PickupToast{i}", 16, Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
                 pickupToastPool[i] = text;
-                text.gameObject.SetActive(false);
+                text.text = "CLOUD TOUCH! +99  SPEED!  +3  SPLASH!";
+                text.ForceMeshUpdate();
+                var c = Color.white;
+                c.a = 0f;
+                text.color = c;
+                text.text = "";
             }
         }
 
@@ -751,16 +769,20 @@ namespace HillyWings
             float y = Screen.height * 0.32f;
             for (int i = 0; i < ToastPoolSize; i++)
             {
-                if (i >= toasts.Count) { toastPool[i].gameObject.SetActive(false); continue; }
+                if (i >= toasts.Count)
+                {
+                    var hide = toastPool[i].color;
+                    if (hide.a > 0f) { hide.a = 0f; toastPool[i].color = hide; }
+                    continue;
+                }
 
                 var tst = toasts[i];
-                toastPool[i].gameObject.SetActive(true);
                 float alpha = Mathf.Clamp01(tst.TimeLeft / (tst.Duration * 0.4f));
                 float rise = (1f - tst.TimeLeft / tst.Duration) * 30f;
                 var c = tst.Color;
                 c.a = alpha;
                 toastPool[i].color = c;
-                toastPool[i].text = tst.Text;
+                if (toastPool[i].text != tst.Text) toastPool[i].text = tst.Text;
                 UIFactory.SetTopLeftCentered((RectTransform)toastPool[i].transform, Screen.width * 0.5f - 260f, y - rise, 520f, 40f);
                 y += 34f;
             }
@@ -770,25 +792,38 @@ namespace HillyWings
         {
             if (cam == null)
             {
-                for (int i = 0; i < PickupToastPoolSize; i++) pickupToastPool[i].gameObject.SetActive(false);
+                for (int i = 0; i < PickupToastPoolSize; i++)
+                {
+                    var hide = pickupToastPool[i].color;
+                    if (hide.a > 0f) { hide.a = 0f; pickupToastPool[i].color = hide; }
+                }
                 return;
             }
 
             for (int i = 0; i < PickupToastPoolSize; i++)
             {
-                if (i >= pickupToasts.Count) { pickupToastPool[i].gameObject.SetActive(false); continue; }
+                if (i >= pickupToasts.Count)
+                {
+                    var hide = pickupToastPool[i].color;
+                    if (hide.a > 0f) { hide.a = 0f; pickupToastPool[i].color = hide; }
+                    continue;
+                }
 
                 var tst = pickupToasts[i];
                 Vector3 screenPos = cam.WorldToScreenPoint(tst.WorldPos);
-                if (screenPos.z < 0f) { pickupToastPool[i].gameObject.SetActive(false); continue; }
+                if (screenPos.z < 0f)
+                {
+                    var hide = pickupToastPool[i].color;
+                    if (hide.a > 0f) { hide.a = 0f; pickupToastPool[i].color = hide; }
+                    continue;
+                }
 
-                pickupToastPool[i].gameObject.SetActive(true);
                 float alpha = Mathf.Clamp01(tst.TimeLeft / (tst.Duration * 0.5f));
                 float rise = (1f - tst.TimeLeft / tst.Duration) * 24f;
                 var c = tst.Color;
                 c.a = alpha;
                 pickupToastPool[i].color = c;
-                pickupToastPool[i].text = tst.Text;
+                if (pickupToastPool[i].text != tst.Text) pickupToastPool[i].text = tst.Text;
 
                 float guiY = Screen.height - screenPos.y;
                 UIFactory.SetTopLeftCentered((RectTransform)pickupToastPool[i].transform, screenPos.x - 80f, guiY - rise - 20f, 160f, 26f);

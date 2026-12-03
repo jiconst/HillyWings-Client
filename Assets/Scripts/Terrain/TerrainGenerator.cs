@@ -57,6 +57,7 @@ namespace HillyWings
 
         private void RebuildMesh()
         {
+
             var gm = GameManager.Instance;
             var ground = gm.Ground;
             float viewHeight = gm.ViewHeight;

@@ -12,12 +12,17 @@ namespace HillyWings
     // 같은 인스턴스를 읽어야 함. 다르면 화면 지형과 물리 접촉점이 어긋남.
     public class BirdPhysics
     {
-        public const float GravAir = 1500f;
-        public const float GravHold = 3400f;
+        // 중력을 낮춰 발사 후 체공 시간이 의미 있게 느껴지도록 조정.
+        // 1500 → 900: slope -0.3 speed 450 기준 체공 0.23s → 0.48s.
+        public const float GravAir = 900f;
+        // Hold 중력도 비례 완화 (3400 → 2600). GravAir 대비 비율은 오히려
+        // 2.27x → 2.89x로 더 커져, 누를 때의 즉각 반응감은 더 강해짐.
+        public const float GravHold = 2600f;
         public const float SpeedBase = 360f;
         public const float SpeedMax = 980f;
         public const float SpeedMin = 300f;
-        public const float DiveAccel = 520f;
+        // 다이브 가속: 480. SpeedBase→SpeedMax 도달 ~1.3s — 충분한 가속감 유지.
+        public const float DiveAccel = 480f;
 
         // Sky Flight 오브 버프(Collectibles/SkyOrbSpawner.cs): 카메라 트릭 대신
         // 실제 물리 시뮬레이션 비행 — 줌이 새의 실제 높이를 자연스럽게 따름(StartSkyFlight 참조).
@@ -30,20 +35,23 @@ namespace HillyWings
         public const float DownhillSlopeThreshold = 0.04f;
         public const float LaunchSlopeThreshold = -0.07f;
         public const float LaunchSpeedFactor = 0.75f;
-        // "많이 튕기지 않았으면" 피드백으로 1.25→0.8 시도했다가
-        // "게임이 너무 쉬워졌다" 피드백으로 원래 값(1.25)으로 복원.
-        public const float LaunchVelocityFactor = 1.25f;
+        // 발사 초속 배율 상향: 1.25 → 1.6. 오르막 정상에서 더 힘차게 솟아오르는 느낌.
+        // GravAir 감소(1500→900)와 함께 최고 고도도 현실적으로 높아짐.
+        public const float LaunchVelocityFactor = 1.6f;
 
         // 급경사 오르막 페널티 — 경사가 이 값보다 가파른 오르막에서 추가 감속.
-        // 뾰족한 언덕은 충분한 속도 없이 접근하면 바운스를 반복하며 힘겹게 넘게 됨.
-        // 유저가 급경사 언덕을 사전에 인지하고 피하거나 속도를 충분히 확보하도록 유도.
-        public const float UphillSlopeThreshold = 0.18f;
-        public const float UphillDecelRate = 300f;
+        // 임계값 올려(0.18→0.22) 중간 경사에서 패널티 발생 빈도 줄임.
+        // 감속율도 완화(300→200) — 뚝뚝 끊기는 느낌 대신 완만히 느려지는 느낌.
+        public const float UphillSlopeThreshold = 0.22f;
+        public const float UphillDecelRate = 200f;
 
-        // 공중 다이브: 비행 중 클릭 시 즉각 아래 방향으로 전환하는 속도 충격값.
-        // canvas-y는 아래 방향이 양수 — 이 값이 클수록 더 가파른 각도로 내려옴.
-        public const float AirDiveVelocity = 380f;
-
+        // 공중 다이브: 비행 중 첫 클릭 시 아래 방향으로 더해지는 충격값.
+        // 덮어씌우기가 아닌 더하기 → 상승 중 클릭하면 짧은 포물선 후 하강,
+        // 이미 하강 중이면 가속. 그 후 GravHold(2600)가 계속 아래로 당김.
+        public const float AirDiveImpulse = 350f;
+        // SpeedBase 초과 시 감속 / 미달 시 가속 — Step()에서 매 프레임 적용.
+        public const float SpeedDecayRate = 100f;
+        public const float SpeedRecoverRate = 65f;
         // 완화된 발사 임계값으로 인해 거의 평평한 언덕 꼭대기에서 짧은 의도치 않은
         // 미세 뜀(곡률만으로 몇 프레임 Airborne)이 발생 가능. 모든 블립을 실패로
         // 판정하면 스트릭이 계속 리셋됨. 이보다 짧은 비행은 판정 완전히 무시 —
@@ -51,9 +59,9 @@ namespace HillyWings
         // 패널티를 받지 않음.
         public const float MinAirborneTimeForJudging = 0.15f;
 
-        // 점프 후 오르막 착지 임계값: 이 값보다 가파른 오르막에 착지하면 SpeedMin으로 즉시 감속.
-        // 플레이어가 타이밍을 놓치고 올라가는 언덕에 그냥 떨어졌을 때 명확한 패널티를 줌.
-        public const float LandingUphillThreshold = 0.03f;
+        // 오르막 착지 패널티 임계값: 이 값보다 가파른 오르막 착지만 SpeedMin 패널티 적용.
+        // 0.03 → 0.12: 거의 평지도 패널티를 주던 걸 완화해 갑작스러운 감속 충격 제거.
+        public const float LandingUphillThreshold = 0.12f;
 
         public float CanvasX { get; }
         public float CanvasY { get; private set; }
@@ -165,9 +173,11 @@ namespace HillyWings
             bool justPressed = holding && !prevHolding;
             if (justPressed && Airborne && !skyFlightActive)
             {
-                // 아래로 강하게 꺾기 — 현재 위쪽 속도도 덮어씌워 즉각 반응
-                VerticalVelocity = AirDiveVelocity;
-                // 공중 다이브 후 착지도 의도된 행동으로 인정 — Great Slide 판정 허용
+                // 덮어씌우기 대신 아래 방향 충격을 더함:
+                //   위로 vy=-300 → vy=-300+350=+50 → 잠깐 더 오르다 포물선 그리며 하강
+                //   위로 vy=-100 → vy=+250 → 즉시 하강 시작
+                // 이후 GravHold(2600)가 계속 작용해 자연스럽게 가속 하강
+                VerticalVelocity += AirDiveImpulse;
                 holdWasDownhill = true;
             }
             prevHolding = holding;
@@ -182,8 +192,8 @@ namespace HillyWings
             }
             else
             {
-                if (Speed > SpeedBase) Speed -= 90f * dt;
-                if (Speed < SpeedBase) Speed += 60f * dt;
+                if (Speed > SpeedBase) Speed -= SpeedDecayRate * dt;
+                if (Speed < SpeedBase) Speed += SpeedRecoverRate * dt;
                 Speed = Mathf.Clamp(Speed, SpeedMin, SpeedMax);
             }
 
@@ -254,7 +264,8 @@ namespace HillyWings
             if (wasOnGround && Airborne) JustLaunched = true;
 
             float targetAngle = Mathf.Atan2(VerticalVelocity, Speed);
-            Angle += (targetAngle - Angle) * Mathf.Min(1f, dt * 10f);
+            // 8f → 10f 대비 살짝 완만한 회전으로 급격한 방향 전환 시 덜 뚝뚝 끊기는 느낌
+            Angle += (targetAngle - Angle) * Mathf.Min(1f, dt * 8f);
         }
     }
 }
