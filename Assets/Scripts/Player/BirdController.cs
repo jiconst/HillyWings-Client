@@ -101,10 +101,7 @@ namespace HillyWings
         // 스피드 코인 픽업(M3)이 사용: 참조값 +260.
         public void AddSpeedBoost(float amount) => physics.AddSpeed(amount);
 
-        // Sky Flight 오브 픽업(Collectibles/SkyOrbSpawner.cs): 카메라 강제
-        // 줌아웃 대신 `duration`초 동안 실제 물리 시뮬레이션 비행 시작
-        // (BirdPhysics.StartSkyFlight 참조) — CameraZoom의 기존 높이 기반
-        // 줌 공식이 병아리의 실제 고도를 자연스럽게 따라감.
+        // 섬 전환 비행에서 내부적으로 사용 — duration초 동안 실제 물리 시뮬레이션 비행.
         public void StartSkyFlight(float duration, float launchScale = 1f) => physics.StartSkyFlight(duration, launchScale);
 
         // 섬 전환 비행: 더 긴 체공 + IsIslandFlightActive 플래그.

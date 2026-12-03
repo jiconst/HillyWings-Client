@@ -24,9 +24,7 @@ namespace HillyWings
         // 다이브 가속: 480. SpeedBase→SpeedMax 도달 ~1.3s — 충분한 가속감 유지.
         public const float DiveAccel = 480f;
 
-        // Sky Flight 오브 버프(Collectibles/SkyOrbSpawner.cs): 카메라 트릭 대신
-        // 실제 물리 시뮬레이션 비행 — 줌이 새의 실제 높이를 자연스럽게 따름(StartSkyFlight 참조).
-        // GravAir의 ~15% — 보통 1초 미만 홉 대신 몇 초 동안 떠 있을 만큼 가벼운 중력.
+        // 섬 전환 비행용 약한 중력 — GravAir의 ~15%로 몇 초 동안 떠 있을 만큼 가벼움.
         public const float SkyFlightGravity = 220f;
 
         // 플레이테스트 피드백으로 원본(0.06 / -0.10 / 0.9)에서 완화 — Great Slide(및

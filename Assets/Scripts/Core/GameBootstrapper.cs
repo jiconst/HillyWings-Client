@@ -142,10 +142,6 @@ namespace HillyWings
             var cloudSpawner = cloudGO.AddComponent<CloudSpawner>();
             cloudSpawner.Configure(bird, cam, burst, seed + 2);
 
-            var skyOrbGO = new GameObject("SkyOrbSpawner");
-            var skyOrbSpawner = skyOrbGO.AddComponent<SkyOrbSpawner>();
-            skyOrbSpawner.Configure(bird, cam, burst, seed + 3);
-
             var dropletGO = new GameObject("DropletSpawner");
             var dropletSpawner = dropletGO.AddComponent<DropletSpawner>();
             dropletSpawner.Configure(bird, cam, burst, seed + 4);
@@ -222,12 +218,11 @@ namespace HillyWings
 
             var audioGO = new GameObject("AudioManager");
             var audio = audioGO.AddComponent<AudioManager>();
-            audio.Configure(bird, slideJudge, fever, coinSpawner, cloudSpawner, skyOrbSpawner, gm, dayCycle);
+            audio.Configure(bird, slideJudge, fever, coinSpawner, cloudSpawner, gm, dayCycle);
 
             var hud = gameObject.AddComponent<HUD>();
             hud.Bind(bird, score, slideJudge, fever, gm);
             hud.BindCollectibles(coinSpawner, cloudSpawner, cam);
-            hud.BindSkyOrb(skyOrbSpawner);
             hud.BindDroplet(dropletSpawner);
             hud.BindBalloon(balloonSpawner);
             hud.BindDayCycle(dayCycle);

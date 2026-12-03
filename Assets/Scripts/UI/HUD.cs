@@ -53,7 +53,6 @@ namespace HillyWings
         private Camera cam;
         private CoinSpawner coinSpawner;
         private CloudSpawner cloudSpawner;
-        private SkyOrbSpawner skyOrbSpawner;
         private DropletSpawner dropletSpawner;
         private BalloonSpawner balloonSpawner;
         private NestMultiplier nest;
@@ -214,13 +213,6 @@ namespace HillyWings
             coinSpawner.OnSpeedCoinCollected += HandleBluePickup;
         }
 
-        public void BindSkyOrb(SkyOrbSpawner skyOrbSpawnerRef)
-        {
-            skyOrbSpawner = skyOrbSpawnerRef;
-            skyOrbSpawner.OnPickupPopup += HandlePickupPopup;
-            skyOrbSpawner.OnOrbCollected += HandleGreenPickup;
-        }
-
         public void BindDroplet(DropletSpawner dropletSpawnerRef)
         {
             dropletSpawner = dropletSpawnerRef;
@@ -242,7 +234,7 @@ namespace HillyWings
         }
 
         // 우측 상단 픽업 개수 박스("골드/파랑/초록 몇 개 먹었는지 박스 안에" 요청) --
-        // 시각 효과 없는 순수 카운트만. CoinSpawner/SkyOrbSpawner의 기존
+        // 시각 효과 없는 순수 카운트만. CoinSpawner의 기존
         // "clean domain event" 패턴(OnCoinCollected 등)을 그대로 구독.
         private void HandleGoldPickup() => goldPickupCount++;
         private void HandleBluePickup() => bluePickupCount++;
@@ -293,11 +285,6 @@ namespace HillyWings
                 coinSpawner.OnSpeedCoinCollected -= HandleBluePickup;
             }
             if (cloudSpawner != null) cloudSpawner.OnPickupPopup -= HandlePickupPopup;
-            if (skyOrbSpawner != null)
-            {
-                skyOrbSpawner.OnPickupPopup -= HandlePickupPopup;
-                skyOrbSpawner.OnOrbCollected -= HandleGreenPickup;
-            }
             if (dropletSpawner != null)
             {
                 dropletSpawner.OnPickupPopup      -= HandlePickupPopup;

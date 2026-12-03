@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace HillyWings
 {
-    // 풀링된 물방울 비주얼 + 충돌 감지. CoinSpawner/SkyOrbSpawner와 동일한
+    // 풀링된 물방울 비주얼 + 충돌 감지. CoinSpawner/CloudSpawner와 동일한
     // 풀링 패턴 사용. 충돌 시 크기에 따라 속도 부스트가 달라지고,
     // 내용물(노란/파란/녹색 코인)이 있으면 추가 효과 발동.
     public class DropletSpawner : MonoBehaviour
