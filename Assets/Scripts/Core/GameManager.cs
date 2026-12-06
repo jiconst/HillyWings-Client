@@ -49,16 +49,19 @@ namespace HillyWings
         public event Action OnRunEnd;
 
         private float islandDistance;
+        // 매 런 GroundSampler에 전달 — 새 출발 월드 X에 첫 언덕 정상을 배치.
+        private float nestWorldX;
 
         private void Awake()
         {
             Instance = this;
         }
 
-        public void Configure(float viewHeightValue, int terrainSeed)
+        public void Configure(float viewHeightValue, int terrainSeed, float nestX = 0f)
         {
-            viewHeight = viewHeightValue;
-            Ground = new GroundSampler(terrainSeed, viewHeight);
+            viewHeight   = viewHeightValue;
+            nestWorldX   = nestX;
+            Ground = new GroundSampler(terrainSeed, viewHeight, nestWorldX);
         }
 
         // TODAY 모드: UTC 날짜 기반 고정 씨앗 -- 같은 날은 세계 어디서나 같은 지형
@@ -75,7 +78,7 @@ namespace HillyWings
             Island = 1;
             islandDistance = 0f;
             int actualSeed = seed ?? UnityEngine.Random.Range(1, int.MaxValue);
-            Ground = new GroundSampler(actualSeed, viewHeight);
+            Ground = new GroundSampler(actualSeed, viewHeight, nestWorldX);
             State = GameState.Playing;
             OnRunStart?.Invoke();
         }

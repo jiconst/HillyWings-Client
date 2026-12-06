@@ -55,7 +55,9 @@ namespace HillyWings
         // 색상 그라디언트 기준은 최고 난이도 진폭 — 전체 런에서 일관된 색 밴딩
         public float MaxAmplitude => hardMaxAmp;
 
-        public GroundSampler(int seed, float viewHeight)
+        // nestWorldX > 0 이면 해당 X에 첫 언덕 정상을 강제 삽입 —
+        // 새 출발 위치와 일치시켜 Tiny Wings 스타일로 둥지에서 출발하게 함.
+        public GroundSampler(int seed, float viewHeight, float nestWorldX = 0f)
         {
             rng = new System.Random(seed);
             this.viewHeight = viewHeight;
@@ -87,10 +89,28 @@ namespace HillyWings
             
             
             float startMaxHalf = easyMaxHalfWave;
-            // 시작 지점: 새가 평지에서 안전하게 스폰되도록 짧은 평지 구간 확보
-            points.Add(new ControlPoint { X = -startMaxHalf * 2f, Y = baseY });
-            points.Add(new ControlPoint { X = 0f, Y = baseY });
-            EnsureCoverage(startMaxHalf * 4f);
+
+            if (nestWorldX > 0f)
+            {
+                // 평지 → 얕은 골짜기 → 첫 언덕 정상(nestWorldX) 순서로 삽입.
+                // 새가 정상(둥지)에서 출발해 자연스럽게 내리막으로 미끄러짐 (Tiny Wings 스타일).
+                float valleyX   = nestWorldX * 0.45f;
+                float valleyAmp = easyMinAmp * 0.7f;
+                float peakAmp   = Mathf.Lerp(easyMinAmp, easyMaxAmp, 0.4f);
+                points.Add(new ControlPoint { X = -startMaxHalf * 2f, Y = baseY });
+                points.Add(new ControlPoint { X = 0f,          Y = baseY });
+                points.Add(new ControlPoint { X = valleyX,     Y = baseY + valleyAmp });
+                points.Add(new ControlPoint { X = nestWorldX,  Y = baseY - peakAmp });
+                lastDirection = +1f;  // 정상 다음은 골짜기 방향
+            }
+            else
+            {
+                // nestWorldX 미지정: 기존 평지 출발
+                points.Add(new ControlPoint { X = -startMaxHalf * 2f, Y = baseY });
+                points.Add(new ControlPoint { X = 0f, Y = baseY });
+            }
+
+            EnsureCoverage(Mathf.Max(nestWorldX, 0f) + startMaxHalf * 4f);
         }
 
         public float GroundY(float worldX)

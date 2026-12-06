@@ -101,9 +101,11 @@ namespace HillyWings
                 auth.ValidateStoredToken(SaveSystem.Instance.Data.authToken);
 
             int seed = terrainSeed != 0 ? terrainSeed : UnityEngine.Random.Range(1, int.MaxValue);
+            // 새 출발 월드 X: ViewWidth × startXFraction(0.5) — GroundSampler가 이 위치에 첫 언덕 정상을 배치
+            float nestX = ScreenSpace.ViewWidth(viewHeight, cam.aspect) * 0.5f;
             var gmGO = new GameObject("GameManager");
             var gm = gmGO.AddComponent<GameManager>();
-            gm.Configure(viewHeight, seed);
+            gm.Configure(viewHeight, seed, nestX);
 
             var terrainGO = new GameObject("Terrain");
             var terrain = terrainGO.AddComponent<TerrainGenerator>();
@@ -112,6 +114,11 @@ namespace HillyWings
             var bird = birdGO.AddComponent<BirdController>();
             var birdVisual = birdGO.AddComponent<BirdVisual>();
             bird.Configure(cam);
+
+            // 출발 둥지: GroundSampler가 배치한 첫 언덕 정상 위치와 동일한 nestX 사용
+            var nestObjGO = new GameObject("NestObject");
+            var nestObj = nestObjGO.AddComponent<NestObject>();
+            nestObj.Configure(nestX, cam);
 
             var zoomGO = new GameObject("CameraZoom");
             var cameraZoom = zoomGO.AddComponent<CameraZoom>();

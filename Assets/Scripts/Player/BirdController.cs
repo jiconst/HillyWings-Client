@@ -89,6 +89,10 @@ namespace HillyWings
             TotalAirborneTime    = 0f;
             IsIslandFlightActive = false;
 
+            // 출발 시 둥지에서 살짝 튀어오르는 연출 — GravAir(1400) 기준 약 0.5초 체공, 최고 44유닛 상승.
+            // 착지는 streak=0·fever 비활성 상태라 Miss 판정이 발생해도 HUD 토스트가 뜨지 않아 무해.
+            physics.AddVerticalBoost(-350f);
+
             if (collection != null && collection.SelectedBird.Perk == PerkType.StartSpeedBonus)
                 physics.AddSpeed(collection.SelectedBird.PerkValue);
 
