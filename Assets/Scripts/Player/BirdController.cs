@@ -18,8 +18,8 @@ namespace HillyWings
         // Sky Flight 중 거리 점수 비율 — 공중에 떠 있는 동안 HUD 점수가 멈춰 보이는 현상 방지
         [SerializeField] private float skyFlightScoreRate = 0.03f;
         // Tiny Wings 방식: 이동 거리 자체에서 항상 소량의 점수가 쌓임 (Great Slide / 픽업 이벤트와 별개)
-        // baseSpeed(360) 기준 초당 ~1.8pt — HUD 숫자를 살아있게 유지하되 슬라이드 점수를 압도하지 않는 수준
-        [SerializeField] private float distanceScoreRate = 0.005f;
+        // baseSpeed(360) 기준 초당 ~18pt — 점수 스케일 ×10 적용, HUD 숫자를 살아있게 유지
+        [SerializeField] private float distanceScoreRate = 0.05f;
 
         public event Action OnGreatSlideLanding;
         public event Action OnMissedLanding;

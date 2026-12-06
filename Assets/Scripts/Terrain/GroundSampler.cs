@@ -73,17 +73,17 @@ namespace HillyWings
             // hardMinAmp      = viewHeight * 0.11f;
             // hardMaxAmp      = viewHeight * 0.27f;
 
-            // Island 1-2: 반파장·진폭 모두 좁은 범위 → 일정한 리듬, 초보자도 패턴 파악 가능
-            easyMinHalfWave = viewHeight * 0.40f;
-            easyMaxHalfWave = viewHeight * 0.44f;
-            easyMinAmp      = viewHeight * 0.11f;
-            easyMaxAmp      = viewHeight * 0.13f;
+            // Island 1-2: Tiny Wings 스타일 큰 언덕 — 화면 20~26% 높이, 명확한 오르내림
+            easyMinHalfWave = viewHeight * 0.55f;
+            easyMaxHalfWave = viewHeight * 0.75f;
+            easyMinAmp      = viewHeight * 0.18f;
+            easyMaxAmp      = viewHeight * 0.26f;
 
-            // Island 6+: 극단적으로 넓은 범위 → 짧고 가파른 언덕과 길고 완만한 언덕이 혼재
+            // Island 6+: 넓은 범위 → 짧고 가파른 언덕과 길고 완만한 언덕이 혼재
             hardMinHalfWave = viewHeight * 0.24f;
-            hardMaxHalfWave = viewHeight * 0.60f;
-            hardMinAmp      = viewHeight * 0.08f;
-            hardMaxAmp      = viewHeight * 0.22f;
+            hardMaxHalfWave = viewHeight * 0.65f;
+            hardMinAmp      = viewHeight * 0.12f;
+            hardMaxAmp      = viewHeight * 0.28f;
             
             
             float startMaxHalf = easyMaxHalfWave;

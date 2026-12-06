@@ -53,7 +53,8 @@ namespace HillyWings
 
         private void HandleIslandAdvanced(int island)
         {
-            AddScore(50f * GameManager.Instance.Multiplier * 0.1f);
+            // 점수 스케일 ×10 적용 — 슬라이드/거리 점수와 비례하도록 ×0.1 제거
+            AddScore(50f * GameManager.Instance.Multiplier);
         }
 
         private void HandleRunStart()

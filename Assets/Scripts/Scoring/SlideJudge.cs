@@ -9,7 +9,7 @@ namespace HillyWings
     public class SlideJudge : MonoBehaviour
     {
         [SerializeField] private int feverTriggerStreak = 3;
-        [SerializeField] private float baseSlideScore = 10f;
+        [SerializeField] private float baseSlideScore = 100f;
 
         public int SlideStreak { get; private set; }
         public int TotalSlides { get; private set; }

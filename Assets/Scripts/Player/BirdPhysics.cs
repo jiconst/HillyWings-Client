@@ -12,30 +12,30 @@ namespace HillyWings
     // 같은 인스턴스를 읽어야 함. 다르면 화면 지형과 물리 접촉점이 어긋남.
     public class BirdPhysics
     {
-        // 중력을 낮춰 발사 후 체공 시간이 의미 있게 느껴지도록 조정.
-        // 1500 → 900: slope -0.3 speed 450 기준 체공 0.23s → 0.48s.
-        public const float GravAir = 900f;
-        // Hold 중력도 비례 완화 (3400 → 2600). GravAir 대비 비율은 오히려
-        // 2.27x → 2.89x로 더 커져, 누를 때의 즉각 반응감은 더 강해짐.
-        public const float GravHold = 2600f;
+        // 지형 크기 상향(언덕 진폭 0.18~0.26×H)에 맞춰 중력 상향 조정.
+        // 900 → 1400: 더 묵직한 낙하감, 다이브 타이밍 긴장감 강화.
+        public const float GravAir = 1400f;
+        // Hold 중력 비례 상향 (2600 → 3600). GravAir 대비 약 2.6×로 강한 다이브 반응 유지.
+        public const float GravHold = 3600f;
         public const float SpeedBase = 360f;
         public const float SpeedMax = 980f;
         public const float SpeedMin = 300f;
-        // 다이브 가속: 480. SpeedBase→SpeedMax 도달 ~1.3s — 충분한 가속감 유지.
-        public const float DiveAccel = 480f;
+        // 다이브 가속: 600. 큰 언덕에서 충분한 가속감을 얻을 수 있도록 상향.
+        public const float DiveAccel = 600f;
 
         // 섬 전환 비행용 약한 중력 — GravAir의 ~15%로 몇 초 동안 떠 있을 만큼 가벼움.
         public const float SkyFlightGravity = 220f;
 
-        // 플레이테스트 피드백으로 원본(0.06 / -0.10 / 0.9)에서 완화 — Great Slide(및
-        // 3연속 스트릭) 달성이 정밀한 타이밍에 너무 의존적이었음. 더 완만한 내리막에서도
-        // 다이브로 인정하고, 더 일찍/더 적은 속도에서도 발사해서 착지 성공이 더 관대해짐.
-        public const float DownhillSlopeThreshold = 0.04f;
-        public const float LaunchSlopeThreshold = -0.07f;
-        public const float LaunchSpeedFactor = 0.75f;
-        // 발사 초속 배율 상향: 1.25 → 1.6. 오르막 정상에서 더 힘차게 솟아오르는 느낌.
-        // GravAir 감소(1500→900)와 함께 최고 고도도 현실적으로 높아짐.
-        public const float LaunchVelocityFactor = 1.6f;
+        // 지형 크기·중력 상향에 맞춰 발사 조건 강화 — 발사가 희귀해져 타이밍 보람 증가.
+        // DownhillSlopeThreshold 0.04→0.10: 명확히 내리막인 경우에만 Great Slide 인정.
+        // LaunchSlopeThreshold -0.07→-0.18: 적당히 가파른 오르막에서만 발사.
+        // LaunchSpeedFactor 0.75→0.90: SpeedBase의 90% 이상 속도 필요.
+        public const float DownhillSlopeThreshold = 0.10f;
+        public const float LaunchSlopeThreshold = -0.18f;
+        public const float LaunchSpeedFactor = 0.90f;
+        // 발사 조건 강화 보상으로 발사 초속 배율 상향: 1.6 → 2.0.
+        // 중력 상향(GravAir 1400)과 함께 발사 체공 시간을 충분히 확보.
+        public const float LaunchVelocityFactor = 2.0f;
 
         // 급경사 오르막 페널티 — 경사가 이 값보다 가파른 오르막에서 추가 감속.
         // 임계값 올려(0.18→0.22) 중간 경사에서 패널티 발생 빈도 줄임.
@@ -48,8 +48,10 @@ namespace HillyWings
         // 이미 하강 중이면 가속. 그 후 GravHold(2600)가 계속 아래로 당김.
         public const float AirDiveImpulse = 350f;
         // SpeedBase 초과 시 감속 / 미달 시 가속 — Step()에서 매 프레임 적용.
-        public const float SpeedDecayRate = 100f;
-        public const float SpeedRecoverRate = 65f;
+        // SpeedDecayRate 낮춰 다이브로 획득한 속도를 더 오래 유지.
+        // SpeedRecoverRate 높여 느려진 후 빠르게 복구 — "앞으로 달리고 싶은 새" 느낌.
+        public const float SpeedDecayRate = 60f;
+        public const float SpeedRecoverRate = 120f;
         // 완화된 발사 임계값으로 인해 거의 평평한 언덕 꼭대기에서 짧은 의도치 않은
         // 미세 뜀(곡률만으로 몇 프레임 Airborne)이 발생 가능. 모든 블립을 실패로
         // 판정하면 스트릭이 계속 리셋됨. 이보다 짧은 비행은 판정 완전히 무시 —
