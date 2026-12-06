@@ -982,10 +982,11 @@ namespace HillyWings
             // 닉네임 (화면 중앙 위)
             UIFactory.SetTopLeftCentered((RectTransform)mainMenuNicknameButton.transform, cx - 230f, sh * 0.34f, 460f, 52f);
 
-            // 플레이 버튼 (대형, 중앙)
+            // 플레이 버튼 (대형, 중앙) — 두 버튼을 붙여서 배치
             const float btnW = 380f, btnH = 68f;
-            UIFactory.SetTopLeftCentered((RectTransform)playTodayButton.transform, cx - btnW * 0.5f, sh * 0.52f, btnW, btnH);
-            UIFactory.SetTopLeftCentered((RectTransform)playButton.transform,      cx - btnW * 0.5f, sh * 0.65f, btnW, btnH);
+            float playBtnTop = sh * 0.52f;
+            UIFactory.SetTopLeftCentered((RectTransform)playTodayButton.transform, cx - btnW * 0.5f, playBtnTop,              btnW, btnH);
+            UIFactory.SetTopLeftCentered((RectTransform)playButton.transform,      cx - btnW * 0.5f, playBtnTop + btnH + 10f, btnW, btnH);
 
             // 하단 아이콘 버튼 (정사각형, 왼쪽에 설정 / 오른쪽에 기록·게임방법)
             const float iconSz = 70f;
