@@ -43,13 +43,17 @@ namespace HillyWings
         // GameManager.IslandLength / CoinField.IslandLength 와 반드시 동기화 유지
         private const float IslandLength = 25000f;
 
-        // 섬 끝 전환 구간 파라미터 — 긴 하강 → 골짜기(가속) → 오르막 발사대(발사) 강제 지형.
-        // BalloonField의 ValleyOffset / PeakOffset 과 반드시 동기화할 것.
-        private const float TransitionTriggerDist  = 3500f;  // 경계 앞 이 거리에 들어오면 삽입 시작
-        private const float TransitionValleyOffset = 2500f;  // 경계 앞 이 거리에 골짜기 바닥 배치
-        private const float TransitionPeakOffset   = 250f;   // 경계 앞 이 거리에 발사대 정점 배치
-        private const float TransitionValleyAmpRatio = 0.33f; // 골짜기 깊이 (viewHeight 대비 비율)
-        private const float TransitionPeakAmpRatio   = 0.28f; // 발사대 높이 (viewHeight 대비 비율)
+        // 섬 끝 전환 구간 파라미터 — 긴 하강 → 깊은 골짜기(가속) → 가파른 발사대 → 착지 언덕.
+        // 순서: 하강 시작 고점 → 골짜기 바닥 → 발사대 정점 → (경계 통과) → 다음 섬 착지 언덕
+        private const float TransitionTriggerDist    = 5500f;  // 경계 앞 이 거리에 들어오면 삽입 시작
+        private const float TransitionDescentOffset  = 4800f;  // 경계 앞: 긴 하강 시작 고점
+        private const float TransitionValleyOffset   = 1300f;  // 경계 앞: 깊은 골짜기 바닥 (가속 구간 끝)
+        private const float TransitionPeakOffset     = 350f;   // 경계 앞: 가파른 발사대 정점
+        private const float TransitionLandingOffset  = 850f;   // 경계 뒤(다음 섬): 착지 언덕 정점
+        private const float TransitionDescentAmpRatio = 0.28f; // 하강 시작 고점 높이
+        private const float TransitionValleyAmpRatio  = 0.45f; // 골짜기 깊이 (더 깊게 → 더 많은 가속)
+        private const float TransitionPeakAmpRatio    = 0.35f; // 발사대 높이 (높을수록 발사 강도)
+        private const float TransitionLandingAmpRatio = 0.20f; // 착지 언덕 높이 (다음 섬 초반)
 
         public float BaseY => baseY;
         // 색상 그라디언트 기준은 최고 난이도 진폭 — 전체 런에서 일관된 색 밴딩
@@ -136,24 +140,35 @@ namespace HillyWings
             {
                 float curX = points[points.Count - 1].X;
 
-                // 섬 경계 앞 전환 구간 감지 — 골짜기(가속) + 발사대(발사) 강제 삽입.
-                // 이 구간에서 새는 급경사 내리막으로 속도를 쌓고, 가파른 오르막 발사대에서
-                // 다음 섬으로 강하게 날아간다. "야호!" 사운드와 함께 연출.
+                // 섬 경계 앞 전환 구간 감지 — 긴 하강 고점 → 깊은 골짜기 → 가파른 발사대 → 착지 언덕.
+                // 새는 긴 내리막에서 속도를 쌓고 골짜기 바닥(코인 구간)을 지나 가파른 발사대에서
+                // 포물선을 그리며 다음 섬 초반 착지 언덕에 내려앉는다.
                 int nextBIdx = Mathf.Max(1, Mathf.CeilToInt(curX / IslandLength));
                 float nextBX = nextBIdx * IslandLength;
                 if (lastTransitionedBoundary < nextBIdx && nextBX - curX < TransitionTriggerDist)
                 {
-                    float valleyX = nextBX - TransitionValleyOffset;
-                    float peakX   = nextBX - TransitionPeakOffset;
-                    if (valleyX > curX)
+                    float descentX  = nextBX - TransitionDescentOffset;
+                    float valleyX   = nextBX - TransitionValleyOffset;
+                    float peakX     = nextBX - TransitionPeakOffset;
+                    float landingX  = nextBX + TransitionLandingOffset;
+
+                    if (descentX > curX)
                     {
-                        // 깊은 골짜기: canvas-y 증가 = 아래 방향, 빠른 다이브로 속도 급상승
-                        points.Add(new ControlPoint { X = valleyX, Y = baseY + TransitionValleyAmpRatio * viewHeight });
-                        // 발사대: 급경사 오르막, LaunchSlopeThreshold 초과로 새를 높이 발사
-                        points.Add(new ControlPoint { X = peakX,   Y = baseY - TransitionPeakAmpRatio  * viewHeight });
-                        // 전환 이후 다음 일반 포인트 방향을 골짜기(아래)로 초기화
-                        lastDirection = 1f;
+                        // 하강 시작 고점 → 깊은 골짜기(가속) → 가파른 발사대 → 착지 언덕
+                        points.Add(new ControlPoint { X = descentX, Y = baseY - TransitionDescentAmpRatio * viewHeight });
+                        points.Add(new ControlPoint { X = valleyX,  Y = baseY + TransitionValleyAmpRatio  * viewHeight });
+                        points.Add(new ControlPoint { X = peakX,    Y = baseY - TransitionPeakAmpRatio    * viewHeight });
+                        points.Add(new ControlPoint { X = landingX, Y = baseY - TransitionLandingAmpRatio * viewHeight });
                     }
+                    else if (valleyX > curX)
+                    {
+                        // 하강 시작점이 이미 지난 경우 — 골짜기부터 삽입
+                        points.Add(new ControlPoint { X = valleyX,  Y = baseY + TransitionValleyAmpRatio  * viewHeight });
+                        points.Add(new ControlPoint { X = peakX,    Y = baseY - TransitionPeakAmpRatio    * viewHeight });
+                        points.Add(new ControlPoint { X = landingX, Y = baseY - TransitionLandingAmpRatio * viewHeight });
+                    }
+                    // 착지 언덕 이후 다음 포인트는 내리막(골짜기)으로 연결
+                    lastDirection = 1f;
                     lastTransitionedBoundary = nextBIdx;
                     continue;
                 }
