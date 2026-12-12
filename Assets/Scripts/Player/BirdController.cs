@@ -175,8 +175,13 @@ namespace HillyWings
         private void ApplyTransform()
         {
             var gm = GameManager.Instance;
+            float canvasY = physics.CanvasY;
+            // Start 화면: 둥지(바구니) 꼭대기에 앉은 연출.
+            // 둥지 스프라이트 높이=40유닛(NestObject.BuildNestSprite pivot=(0.5,0)) + 반지름만큼 위로.
+            if (gm.State == GameState.Start)
+                canvasY = gm.Ground.GroundY(gm.ScrollX + physics.CanvasX) - 40f - radius;
             float localX = ScreenSpace.ToWorldX(physics.CanvasX, gm.ViewHeight, cam.aspect);
-            float localY = ScreenSpace.ToWorldY(physics.CanvasY, gm.ViewHeight);
+            float localY = ScreenSpace.ToWorldY(canvasY, gm.ViewHeight);
             transform.position = new Vector3(localX, localY, 0f);
             // canvas-space rotation is mirrored under the y-flip -> negate.
             transform.rotation = Quaternion.Euler(0f, 0f, -physics.Angle * Mathf.Rad2Deg);
