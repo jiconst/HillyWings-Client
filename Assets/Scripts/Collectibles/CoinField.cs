@@ -21,7 +21,7 @@ namespace HillyWings
         // GameManager.IslandLength / GroundSampler.IslandLength 와 반드시 동기화 유지
         private const float IslandLength = 25000f;
         // 섬 전환 발사대 오르막 구간에 아치형으로 밀집 배치할 코인 구간 파라미터
-        private const float CoinTransitionTriggerDist = 1200f; // 경계 앞 이 거리부터 아치 삽입
+        private const float CoinTransitionTriggerDist = 1600f; // 경계 앞 이 거리부터 아치 삽입 (골짜기~발사대 구간)
 
         private readonly System.Random rng;
         private readonly List<CoinEntry> entries = new List<CoinEntry>();
@@ -54,11 +54,12 @@ namespace HillyWings
                 float distToB = nextBX - lastCoinX;
                 if (lastTransitionedCoinBoundary < nextBIdx && distToB < CoinTransitionTriggerDist && lastCoinX < nextBX - 200f)
                 {
-                    float zoneStart = Mathf.Max(lastCoinX, nextBX - 1100f);
-                    float zoneEnd   = nextBX - 300f;
+                    // 골짜기 바닥(boundary-1200)부터 발사대 직전(boundary-350)까지 아치 배치
+                    float zoneStart = Mathf.Max(lastCoinX, nextBX - 1200f);
+                    float zoneEnd   = nextBX - 350f;
                     if (zoneEnd > zoneStart)
                     {
-                        int arcCount = 8 + (int)(rng.NextDouble() * 5); // 8~12개
+                        int arcCount = 12 + (int)(rng.NextDouble() * 6); // 12~17개로 늘려 보상감 강화
                         float span = zoneEnd - zoneStart;
                         for (int i = 0; i < arcCount; i++)
                         {
@@ -66,8 +67,8 @@ namespace HillyWings
                             float arch = Mathf.Sin(frac * Mathf.PI); // 0→1→0 아치
                             entries.Add(new CoinEntry {
                                 WorldX = zoneStart + frac * span,
-                                Offset = 15f + arch * 22f,
-                                Type   = (rng.NextDouble() < 0.28) ? CoinType.Speed : CoinType.Coin
+                                Offset = 18f + arch * 28f,  // 아치 최고점 46 — 골짜기서도 닿는 높이
+                                Type   = (rng.NextDouble() < 0.30) ? CoinType.Speed : CoinType.Coin
                             });
                         }
                     }
