@@ -150,7 +150,19 @@ namespace HillyWings
 
             if (physics.JustLandedGreatSlide) OnGreatSlideLanding?.Invoke();
             if (physics.JustLandedMiss) OnMissedLanding?.Invoke();
-            if (physics.JustLaunched) OnLaunch?.Invoke();
+            if (physics.JustLaunched)
+            {
+                OnLaunch?.Invoke();
+
+                // 섬 전환 발사 감지: 다음 경계 2000유닛 이내에서 발사하면 섬 전환 비행 자동 시작.
+                // SkyFlight 중력(220)으로 화면 중앙 약간 위(피크 Y≈300)에서 완만한 포물선,
+                // 비행 거리 ~4300유닛으로 다음 섬 초반에 착지한다.
+                if (!IsIslandFlightActive && !physics.IsSkyFlightActive
+                    && gm.IslandRemainingDistance < 2000f)
+                {
+                    StartIslandFlight(3.75f);
+                }
+            }
 
             // physics.Step()이 사용한 것과 동일한 scrollX 사용 — physics.CanvasY는
             // AdvanceScroll 이후 이동된 gm.ScrollX가 아닌 그 x에 대응함.

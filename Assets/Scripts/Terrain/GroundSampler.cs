@@ -43,17 +43,20 @@ namespace HillyWings
         // GameManager.IslandLength / CoinField.IslandLength 와 반드시 동기화 유지
         private const float IslandLength = 25000f;
 
-        // 섬 끝 전환 구간 파라미터 — 긴 하강 → 깊은 골짜기(가속) → 가파른 발사대 → 착지 언덕.
-        // 순서: 하강 시작 고점 → 골짜기 바닥 → 발사대 정점 → (경계 통과) → 다음 섬 착지 언덕
+        // 섬 끝 전환 구간 파라미터 — 긴 하강 → 골짜기(가속) → 발사대 → 화면 아래 갭 → 착지 언덕.
+        // 순서: 하강 고점 → 골짜기 → 낮은 발사대 → (경계 통과) → 화면 밖 딥 → 다음 섬 착지 언덕
+        // 발사 후 지형이 화면 아래로 사라지고, 새는 그 위를 날아 다음 섬 초반에 착지한다.
         private const float TransitionTriggerDist    = 5500f;  // 경계 앞 이 거리에 들어오면 삽입 시작
         private const float TransitionDescentOffset  = 4800f;  // 경계 앞: 긴 하강 시작 고점
-        private const float TransitionValleyOffset   = 1300f;  // 경계 앞: 깊은 골짜기 바닥 (가속 구간 끝)
-        private const float TransitionPeakOffset     = 350f;   // 경계 앞: 가파른 발사대 정점
-        private const float TransitionLandingOffset  = 850f;   // 경계 뒤(다음 섬): 착지 언덕 정점
+        private const float TransitionValleyOffset   = 1300f;  // 경계 앞: 골짜기 바닥
+        private const float TransitionPeakOffset     = 350f;   // 경계 앞: 발사대 정점
+        private const float TransitionDropOffset     = 450f;   // 경계 뒤: 화면 아래 딥 (지형 소실 구간)
+        private const float TransitionLandingOffset  = 2500f;  // 경계 뒤: 다음 섬 착지 언덕 정점 (갭 길게)
         private const float TransitionDescentAmpRatio = 0.28f; // 하강 시작 고점 높이
-        private const float TransitionValleyAmpRatio  = 0.45f; // 골짜기 깊이 (더 깊게 → 더 많은 가속)
-        private const float TransitionPeakAmpRatio    = 0.35f; // 발사대 높이 (높을수록 발사 강도)
-        private const float TransitionLandingAmpRatio = 0.20f; // 착지 언덕 높이 (다음 섬 초반)
+        private const float TransitionValleyAmpRatio  = 0.30f; // 골짜기 깊이 (화면 내 유지)
+        private const float TransitionPeakAmpRatio    = 0.23f; // 발사대 높이 (기존 대비 1/3 낮춤)
+        private const float TransitionDropAmpRatio    = 0.65f; // 화면 아래 딥 깊이 (baseY+0.65H, 화면 하단 아래)
+        private const float TransitionLandingAmpRatio = 0.15f; // 착지 언덕 높이 (baseline 근처, 약간 더 높게)
 
         public float BaseY => baseY;
         // 색상 그라디언트 기준은 최고 난이도 진폭 — 전체 런에서 일관된 색 밴딩
@@ -150,14 +153,16 @@ namespace HillyWings
                     float descentX  = nextBX - TransitionDescentOffset;
                     float valleyX   = nextBX - TransitionValleyOffset;
                     float peakX     = nextBX - TransitionPeakOffset;
-                    float landingX  = nextBX + TransitionLandingOffset;
+                    float dropX     = nextBX + TransitionDropOffset;   // 경계 통과 후 화면 아래로 내려감
+                    float landingX  = nextBX + TransitionLandingOffset; // 다음 섬 첫 언덕 정상
 
                     if (descentX > curX)
                     {
-                        // 하강 시작 고점 → 깊은 골짜기(가속) → 가파른 발사대 → 착지 언덕
+                        // 하강 고점 → 골짜기(가속) → 낮은 발사대 → (경계 통과, 지형 화면 아래) → 착지 언덕
                         points.Add(new ControlPoint { X = descentX, Y = baseY - TransitionDescentAmpRatio * viewHeight });
                         points.Add(new ControlPoint { X = valleyX,  Y = baseY + TransitionValleyAmpRatio  * viewHeight });
                         points.Add(new ControlPoint { X = peakX,    Y = baseY - TransitionPeakAmpRatio    * viewHeight });
+                        points.Add(new ControlPoint { X = dropX,    Y = baseY + TransitionDropAmpRatio    * viewHeight });
                         points.Add(new ControlPoint { X = landingX, Y = baseY - TransitionLandingAmpRatio * viewHeight });
                     }
                     else if (valleyX > curX)
@@ -165,9 +170,10 @@ namespace HillyWings
                         // 하강 시작점이 이미 지난 경우 — 골짜기부터 삽입
                         points.Add(new ControlPoint { X = valleyX,  Y = baseY + TransitionValleyAmpRatio  * viewHeight });
                         points.Add(new ControlPoint { X = peakX,    Y = baseY - TransitionPeakAmpRatio    * viewHeight });
+                        points.Add(new ControlPoint { X = dropX,    Y = baseY + TransitionDropAmpRatio    * viewHeight });
                         points.Add(new ControlPoint { X = landingX, Y = baseY - TransitionLandingAmpRatio * viewHeight });
                     }
-                    // 착지 언덕 이후 다음 포인트는 내리막(골짜기)으로 연결
+                    // 착지 언덕 이후 다음 포인트는 내리막(골짜기)으로 연결 — 자연스러운 섬 시작
                     lastDirection = 1f;
                     lastTransitionedBoundary = nextBIdx;
                     continue;

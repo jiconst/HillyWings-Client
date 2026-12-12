@@ -59,7 +59,7 @@ namespace HillyWings
                     float zoneEnd   = nextBX - 350f;
                     if (zoneEnd > zoneStart)
                     {
-                        int arcCount = 12 + (int)(rng.NextDouble() * 6); // 12~17개로 늘려 보상감 강화
+                        int arcCount = 8 + (int)(rng.NextDouble() * 4); // 8~11개 — 전환 구간 적정 밀도
                         float span = zoneEnd - zoneStart;
                         for (int i = 0; i < arcCount; i++)
                         {
@@ -67,8 +67,8 @@ namespace HillyWings
                             float arch = Mathf.Sin(frac * Mathf.PI); // 0→1→0 아치
                             entries.Add(new CoinEntry {
                                 WorldX = zoneStart + frac * span,
-                                Offset = 18f + arch * 28f,  // 아치 최고점 46 — 골짜기서도 닿는 높이
-                                Type   = (rng.NextDouble() < 0.30) ? CoinType.Speed : CoinType.Coin
+                                Offset = 16f + arch * 24f,  // 아치 최고점 40 — 발사대 오르막에서 닿는 높이
+                                Type   = (rng.NextDouble() < 0.25) ? CoinType.Speed : CoinType.Coin
                             });
                         }
                     }

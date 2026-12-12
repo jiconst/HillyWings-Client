@@ -20,7 +20,9 @@ namespace HillyWings
         public const float SpeedBase = 360f;
         // SpeedMax 상향(980→1150): 연속 다이브로 탄성이 쌓여 더 높은 속도까지 도달 가능.
         public const float SpeedMax = 1150f;
-        public const float SpeedMin = 300f;
+        // SpeedMin(300→330): LaunchSpeedFactor 임계값(SpeedBase×0.90=324)보다 높게 유지.
+        // 섬 전환 착지처럼 가파른 경사(SpeedMin 페널티 발생)에서도 즉시 재발사 가능.
+        public const float SpeedMin = 330f;
         // 다이브 가속 상향(600→750): 한 번의 다이브로 얻는 탄력 증가.
         public const float DiveAccel = 750f;
 
@@ -251,7 +253,9 @@ namespace HillyWings
                     Speed = Mathf.Clamp(Speed, SpeedMin, SpeedMax);
                 }
 
-                if (slope < LaunchSlopeThreshold && Speed > SpeedBase * LaunchSpeedFactor)
+                // SkyFlight 중 재발사 방지 — 섬 전환 비행/오브 비행 중 추가 발사로
+                // 궤도가 급격히 꺾이는 현상을 막음.
+                if (!skyFlightActive && slope < LaunchSlopeThreshold && Speed > SpeedBase * LaunchSpeedFactor)
                 {
                     // 각도 캡: 수직속도를 수평속도의 LaunchMaxAngleFactor배로 제한(최대 45°).
                     // 급경사(slope≈-1)에서도 수직이 아닌 앞으로 날아가는 포물선 보장.
