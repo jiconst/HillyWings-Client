@@ -18,10 +18,11 @@ namespace HillyWings
         // Hold 중력 비례 상향 (2600 → 3600). GravAir 대비 약 2.6×로 강한 다이브 반응 유지.
         public const float GravHold = 3600f;
         public const float SpeedBase = 360f;
-        public const float SpeedMax = 980f;
+        // SpeedMax 상향(980→1150): 연속 다이브로 탄성이 쌓여 더 높은 속도까지 도달 가능.
+        public const float SpeedMax = 1150f;
         public const float SpeedMin = 300f;
-        // 다이브 가속: 600. 큰 언덕에서 충분한 가속감을 얻을 수 있도록 상향.
-        public const float DiveAccel = 600f;
+        // 다이브 가속 상향(600→750): 한 번의 다이브로 얻는 탄력 증가.
+        public const float DiveAccel = 750f;
 
         // 섬 전환 비행용 약한 중력 — GravAir의 ~15%로 몇 초 동안 떠 있을 만큼 가벼움.
         public const float SkyFlightGravity = 220f;
@@ -33,24 +34,27 @@ namespace HillyWings
         public const float DownhillSlopeThreshold = 0.10f;
         public const float LaunchSlopeThreshold = -0.18f;
         public const float LaunchSpeedFactor = 0.90f;
-        // 발사 조건 강화 보상으로 발사 초속 배율 상향: 1.6 → 2.0.
-        // 중력 상향(GravAir 1400)과 함께 발사 체공 시간을 충분히 확보.
-        public const float LaunchVelocityFactor = 2.0f;
+        // 발사 수직속도 배율(2.0→1.6): LaunchMaxAngleFactor 각도 캡과 함께 작동.
+        // 가파른 경사에서 각도가 수직이 아닌 포물선이 되도록 균형 조정.
+        public const float LaunchVelocityFactor = 1.6f;
+        // 발사 최대 각도 제한: 수직속도 ≤ 수평속도 × 이 값. 1.0 = 최대 45°.
+        // 급경사 오르막에서도 "앞으로 날아가는" 포물선 궤도 보장.
+        public const float LaunchMaxAngleFactor = 1.0f;
 
         // 급경사 오르막 페널티 — 경사가 이 값보다 가파른 오르막에서 추가 감속.
-        // 임계값 올려(0.18→0.22) 중간 경사에서 패널티 발생 빈도 줄임.
-        // 감속율도 완화(300→200) — 뚝뚝 끊기는 느낌 대신 완만히 느려지는 느낌.
+        // UphillDecelRate 대폭 완화(200→90): 다이브로 얻은 탄성이 언덕 꼭대기까지 전달되도록.
+        // "언덕 위에서 힘이 줄어드는" 현상 개선 — 운동량이 정점까지 살아있음.
         public const float UphillSlopeThreshold = 0.22f;
-        public const float UphillDecelRate = 200f;
+        public const float UphillDecelRate = 90f;
 
         // 공중 다이브: 비행 중 첫 클릭 시 아래 방향으로 더해지는 충격값.
         // 덮어씌우기가 아닌 더하기 → 상승 중 클릭하면 짧은 포물선 후 하강,
         // 이미 하강 중이면 가속. 그 후 GravHold(2600)가 계속 아래로 당김.
         public const float AirDiveImpulse = 350f;
         // SpeedBase 초과 시 감속 / 미달 시 가속 — Step()에서 매 프레임 적용.
-        // SpeedDecayRate 낮춰 다이브로 획득한 속도를 더 오래 유지.
-        // SpeedRecoverRate 높여 느려진 후 빠르게 복구 — "앞으로 달리고 싶은 새" 느낌.
-        public const float SpeedDecayRate = 60f;
+        // SpeedDecayRate 추가 완화(60→30): 다이브 탄성을 더 오래 보존, 연속 언덕에서 탄성 누적.
+        // SpeedRecoverRate 유지: 느려진 후 빠른 복구로 "앞으로 달리고 싶은 새" 느낌.
+        public const float SpeedDecayRate = 30f;
         public const float SpeedRecoverRate = 120f;
         // 완화된 발사 임계값으로 인해 거의 평평한 언덕 꼭대기에서 짧은 의도치 않은
         // 미세 뜀(곡률만으로 몇 프레임 Airborne)이 발생 가능. 모든 블립을 실패로
@@ -249,7 +253,10 @@ namespace HillyWings
 
                 if (slope < LaunchSlopeThreshold && Speed > SpeedBase * LaunchSpeedFactor)
                 {
-                    VerticalVelocity = slope * Speed * LaunchVelocityFactor;
+                    // 각도 캡: 수직속도를 수평속도의 LaunchMaxAngleFactor배로 제한(최대 45°).
+                    // 급경사(slope≈-1)에서도 수직이 아닌 앞으로 날아가는 포물선 보장.
+                    float rawVY = slope * Speed * LaunchVelocityFactor;
+                    VerticalVelocity = Mathf.Max(rawVY, -Speed * LaunchMaxAngleFactor);
                     OnGround = false;
                     Airborne = true;
                 }
