@@ -41,6 +41,17 @@ namespace HillyWings
         // 테스트용 임시 오버라이드가 필요할 때만 아래 필드를 채울 것 (비워두면 ServerConfig 사용).
         [SerializeField] private string apiBaseUrlOverride = "";
 
+        private void Awake()
+        {
+            // 가로 모드 강제 고정 — 세로 회전 완전 차단
+            Screen.orientation = ScreenOrientation.LandscapeLeft;
+            Screen.autorotateToPortrait          = false;
+            Screen.autorotateToPortraitUpsideDown = false;
+            Screen.autorotateToLandscapeLeft      = true;
+            Screen.autorotateToLandscapeRight     = true;
+            Screen.orientation = ScreenOrientation.AutoRotation;
+        }
+
         private void Start()
         {
             var cam = Camera.main;
