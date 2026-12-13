@@ -1071,48 +1071,52 @@ namespace HillyWings
             float sw = Screen.width;
             float sh = Screen.height;
 
+            // 병아리 화면 Y 기준 — 카드(위)·플레이 버튼(아래) 배치 기준점
+            float birdScreenY = GetBirdScreenY(sh);
+
             // 타이틀 배너 (상단 중앙)
-            const float bannerW = 480f, bannerH = 54f;
-            float bannerY = sh * 0.05f;
+            const float bannerW = 420f, bannerH = 48f;
+            float bannerY = sh * 0.04f;
             UIFactory.SetTopLeftCentered(standardInfoBannerRect, cx - bannerW * 0.5f, bannerY, bannerW, bannerH);
 
-            // 카드 (중앙 배치)
+            // 카드: 배너 하단부터 병아리 머리 위까지 꽉 채움
             const float cardW = 440f;
             const int goalCount = 3;
-            const float goalRowH = 46f, goalRowGap = 10f;
-            float cardContentH = 148f + goalCount * (goalRowH + goalRowGap) + 40f;
-            float cardH = cardContentH + 16f;
-            float cardTop = sh * 0.14f;
+            const float goalRowH = 40f, goalRowGap = 8f;
+            float cardTop = bannerY + bannerH + 8f;
+            float cardH   = Mathf.Max(birdScreenY - 20f - cardTop, 260f);
             UIFactory.SetTopLeft(standardInfoCardRect, cx - cardW * 0.5f, cardTop, cardW, cardH);
 
-            // 카드 내부 요소들은 BuildStandardInfo에서 로컬 좌표로 이미 배치됨.
-            // 멀티플라이어 레이블/값 텍스트 너비를 카드 폭에 맞게 갱신
-            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierLabelText.transform, 20f, 14f, cardW - 40f, 28f);
-            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierValueText.transform, 10f, 46f, cardW - 20f, 56f);
-            UIFactory.SetTopLeft((RectTransform)standardInfoNestHeaderText.transform, 20f, 112f, cardW - 40f, 26f);
+            // 카드 내부 — 간결하게 압축된 오프셋
+            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierLabelText.transform, 20f, 10f, cardW - 40f, 24f);
+            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierValueText.transform, 10f, 38f, cardW - 20f, 50f);
+            UIFactory.SetTopLeft((RectTransform)standardInfoNestHeaderText.transform, 20f, 96f, cardW - 40f, 22f);
 
-            float goalRowsTop = 148f;
+            const float goalRowsTop = 126f;
             for (int i = 0; i < goalCount; i++)
             {
                 if (standardInfoGoalRects == null || i >= standardInfoGoalRects.Length) break;
                 float rowY = goalRowsTop + i * (goalRowH + goalRowGap);
                 UIFactory.SetTopLeft(standardInfoGoalRects[i], 12f, rowY, cardW - 24f, goalRowH);
                 float textW = cardW - 24f - goalRowH - 20f;
-                UIFactory.SetTopLeft((RectTransform)standardInfoGoalTexts[i].transform, goalRowH + 4f, (goalRowH - 24f) * 0.5f, textW, 24f);
+                UIFactory.SetTopLeft((RectTransform)standardInfoGoalTexts[i].transform, goalRowH + 4f, (goalRowH - 22f) * 0.5f, textW, 22f);
             }
-            UIFactory.SetTopLeft((RectTransform)standardInfoFooterText.transform, 10f, goalRowsTop + goalCount * (goalRowH + goalRowGap) + 6f, cardW - 20f, 24f);
+            float footerY = goalRowsTop + goalCount * (goalRowH + goalRowGap) + 4f;
+            UIFactory.SetTopLeft((RectTransform)standardInfoFooterText.transform, 10f, footerY, cardW - 20f, 22f);
 
             // 코인 카운터 (우상단)
             const float coinW = 185f, coinH = 50f;
             UIFactory.SetTopLeft(standardInfoCoinPanelRect, sw - coinW - 20f, 20f, coinW, coinH);
 
-            // 큰 플레이 버튼 (가운데 아래)
+            // 플레이 버튼: 병아리 아래 중앙
             const float playBtnSz = 100f;
-            UIFactory.SetTopLeftCentered((RectTransform)standardInfoPlayButton.transform, cx - playBtnSz * 0.5f, cardTop + cardH + 32f, playBtnSz, playBtnSz);
+            UIFactory.SetTopLeftCentered((RectTransform)standardInfoPlayButton.transform,
+                cx - playBtnSz * 0.5f, birdScreenY + 44f, playBtnSz, playBtnSz);
 
             // 홈(뒤로) 버튼 (하단 왼쪽)
             const float backBtnSz = 70f;
-            UIFactory.SetTopLeftCentered((RectTransform)standardInfoBackButton.transform, 40f + backBtnSz * 0.5f, sh - backBtnSz - 26f, backBtnSz, backBtnSz);
+            UIFactory.SetTopLeftCentered((RectTransform)standardInfoBackButton.transform,
+                40f + backBtnSz * 0.5f, sh - backBtnSz - 26f, backBtnSz, backBtnSz);
         }
 
         private void ReflowSettings(float cx, float cy)
