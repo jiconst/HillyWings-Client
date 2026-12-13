@@ -1071,52 +1071,58 @@ namespace HillyWings
             float sw = Screen.width;
             float sh = Screen.height;
 
-            // 병아리 화면 Y 기준 — 카드(위)·플레이 버튼(아래) 배치 기준점
-            float birdScreenY = GetBirdScreenY(sh);
+            // 카드를 화면 오른쪽에 배치 — 왼쪽에 병아리·둥지·언덕이 보이도록.
+            // cardLeft = 화면 55% 지점, 오른쪽 여백 20px
+            float cardLeft = sw * 0.55f;
+            float cardW    = sw - cardLeft - 20f;
+            float cardCx   = cardLeft + cardW * 0.5f; // 오른쪽 패널 중심 X
 
-            // 타이틀 배너 (상단 중앙)
-            const float bannerW = 420f, bannerH = 48f;
-            float bannerY = sh * 0.04f;
-            UIFactory.SetTopLeftCentered(standardInfoBannerRect, cx - bannerW * 0.5f, bannerY, bannerW, bannerH);
+            // 코인 카운터 (왼쪽 상단 — 카드가 오른쪽을 차지하므로 왼쪽에 배치)
+            const float coinW = 185f, coinH = 50f;
+            UIFactory.SetTopLeft(standardInfoCoinPanelRect, 20f, 20f, coinW, coinH);
 
-            // 카드: 배너 하단부터 병아리 머리 위까지 꽉 채움
-            const float cardW = 440f;
-            const int goalCount = 3;
-            const float goalRowH = 40f, goalRowGap = 8f;
-            float cardTop = bannerY + bannerH + 8f;
-            float cardH   = Mathf.Max(birdScreenY - 20f - cardTop, 260f);
-            UIFactory.SetTopLeft(standardInfoCardRect, cx - cardW * 0.5f, cardTop, cardW, cardH);
+            // 타이틀 배너 (오른쪽 패널 상단)
+            const float bannerH = 48f;
+            float bannerY = sh * 0.06f;
+            UIFactory.SetTopLeft(standardInfoBannerRect, cardLeft, bannerY, cardW, bannerH);
 
-            // 카드 내부 — 간결하게 압축된 오프셋
-            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierLabelText.transform, 20f, 10f, cardW - 40f, 24f);
-            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierValueText.transform, 10f, 38f, cardW - 20f, 50f);
-            UIFactory.SetTopLeft((RectTransform)standardInfoNestHeaderText.transform, 20f, 96f, cardW - 40f, 22f);
-
+            // 카드: 콘텐츠 높이에 맞게 고정 — 화면을 꽉 채우지 않음
+            const int   goalCount   = 3;
+            const float goalRowH    = 40f, goalRowGap = 8f;
             const float goalRowsTop = 126f;
+            // 콘텐츠 최하단: footer 하단 = goalRowsTop + 3행 + footer + 하단 여백
+            float contentH = goalRowsTop + goalCount * (goalRowH + goalRowGap) - goalRowGap + 26f + 20f;
+            float cardTop  = bannerY + bannerH + 8f;
+            float cardH    = contentH; // 콘텐츠 딱 맞는 높이
+            UIFactory.SetTopLeft(standardInfoCardRect, cardLeft, cardTop, cardW, cardH);
+
+            // 카드 내부 (로컬 좌표)
+            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierLabelText.transform, 16f, 10f, cardW - 32f, 24f);
+            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierValueText.transform,  8f, 38f, cardW - 16f, 50f);
+            UIFactory.SetTopLeft((RectTransform)standardInfoNestHeaderText.transform,       16f, 96f, cardW - 32f, 22f);
+
             for (int i = 0; i < goalCount; i++)
             {
                 if (standardInfoGoalRects == null || i >= standardInfoGoalRects.Length) break;
-                float rowY = goalRowsTop + i * (goalRowH + goalRowGap);
-                UIFactory.SetTopLeft(standardInfoGoalRects[i], 12f, rowY, cardW - 24f, goalRowH);
-                float textW = cardW - 24f - goalRowH - 20f;
+                float rowY  = goalRowsTop + i * (goalRowH + goalRowGap);
+                float textW = cardW - 20f - goalRowH - 16f;
+                UIFactory.SetTopLeft(standardInfoGoalRects[i], 10f, rowY, cardW - 20f, goalRowH);
                 UIFactory.SetTopLeft((RectTransform)standardInfoGoalTexts[i].transform, goalRowH + 4f, (goalRowH - 22f) * 0.5f, textW, 22f);
             }
             float footerY = goalRowsTop + goalCount * (goalRowH + goalRowGap) + 4f;
-            UIFactory.SetTopLeft((RectTransform)standardInfoFooterText.transform, 10f, footerY, cardW - 20f, 22f);
+            UIFactory.SetTopLeft((RectTransform)standardInfoFooterText.transform, 8f, footerY, cardW - 16f, 22f);
 
-            // 코인 카운터 (우상단)
-            const float coinW = 185f, coinH = 50f;
-            UIFactory.SetTopLeft(standardInfoCoinPanelRect, sw - coinW - 20f, 20f, coinW, coinH);
-
-            // 플레이 버튼: 병아리 아래 중앙
+            // 플레이 버튼: 카드 바로 아래 오른쪽 패널 중앙
             const float playBtnSz = 100f;
+            float playBtnTop = cardTop + cardH + 20f;
             UIFactory.SetTopLeftCentered((RectTransform)standardInfoPlayButton.transform,
-                cx - playBtnSz * 0.5f, birdScreenY + 44f, playBtnSz, playBtnSz);
+                cardCx - playBtnSz * 0.5f, playBtnTop, playBtnSz, playBtnSz);
 
-            // 홈(뒤로) 버튼 (하단 왼쪽)
+            // 홈(뒤로) 버튼: 플레이 버튼과 같은 높이, 화면 왼쪽
             const float backBtnSz = 70f;
+            float backBtnTop = playBtnTop + (playBtnSz - backBtnSz) * 0.5f; // 플레이 버튼과 수직 중앙 정렬
             UIFactory.SetTopLeftCentered((RectTransform)standardInfoBackButton.transform,
-                40f + backBtnSz * 0.5f, sh - backBtnSz - 26f, backBtnSz, backBtnSz);
+                40f + backBtnSz * 0.5f, backBtnTop, backBtnSz, backBtnSz);
         }
 
         private void ReflowSettings(float cx, float cy)
