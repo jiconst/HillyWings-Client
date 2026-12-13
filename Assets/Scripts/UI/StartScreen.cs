@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -127,8 +128,11 @@ namespace HillyWings
         private TextMeshProUGUI logoutButtonText;
         private Button authEntryButton;
         private TextMeshProUGUI authEntryButtonText;
-        private Button settingsBackButton;
-        private TextMeshProUGUI settingsBackButtonText;
+        // 설정 화면 스크롤 전환
+        private WaterWavePanel[] waterWavePanels;
+        private Button settingsUpButton;
+        private TextMeshProUGUI settingsUpButtonText;
+        private Coroutine scrollCoroutine;
 
         // 설정 - 로그인/회원가입 선택
         private GameObject settingsAuthChoiceGroup;
@@ -355,6 +359,96 @@ namespace HillyWings
             settingsSignupNicknameGroup.SetActive(view == SettingsView.SignupNickname);
         }
 
+        // ── 설정 화면 스크롤 전환 ─────────────────────────────────────────────
+
+        private void OpenSettings()
+        {
+            if (currentPanel != Panel.MainMenu) return;
+            if (scrollCoroutine != null) StopCoroutine(scrollCoroutine);
+            scrollCoroutine = StartCoroutine(DoScrollDown());
+        }
+
+        private void CloseSettings()
+        {
+            if (currentPanel != Panel.Settings) return;
+            if (scrollCoroutine != null) StopCoroutine(scrollCoroutine);
+            scrollCoroutine = StartCoroutine(DoScrollUp());
+        }
+
+        private IEnumerator DoScrollDown()
+        {
+            // 메인 → 설정: UI + 카메라(게임 오브젝트) 모두 위로 스크롤
+            var parentRt = settingsGroup.transform.parent.GetComponent<RectTransform>();
+            float sh = parentRt != null ? parentRt.rect.height : Screen.height;
+
+            // 게임 오브젝트(지형·새·하늘)도 같이 이동 — CameraZoom.transitionCameraYOffset 사용
+            var camZoom = FindObjectOfType<CameraZoom>();
+            float camWorldH = Camera.main != null ? Camera.main.orthographicSize * 2f : sh;
+
+            var menuRt = (RectTransform)mainMenuGroup.transform;
+            var settRt = (RectTransform)settingsGroup.transform;
+
+            todayMissionsGroup.SetActive(false);
+            standardInfoGroup.SetActive(false);
+            howToPlayGroup.SetActive(false);
+            statsGroup.SetActive(false);
+            settingsGroup.SetActive(true);
+            settRt.anchoredPosition = new Vector2(0f, -sh);
+            currentPanel = Panel.Settings;
+
+            const float duration = 0.44f;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                menuRt.anchoredPosition = new Vector2(0f,  Mathf.Lerp(0f,  sh, t));
+                settRt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-sh, 0f, t));
+                if (camZoom != null) camZoom.transitionCameraYOffset = Mathf.Lerp(0f, -camWorldH, t);
+                yield return null;
+            }
+            menuRt.anchoredPosition = Vector2.zero;
+            settRt.anchoredPosition = Vector2.zero;
+            if (camZoom != null) camZoom.transitionCameraYOffset = -camWorldH; // 설정 화면 중 고정
+            mainMenuGroup.SetActive(false);
+            scrollCoroutine = null;
+        }
+
+        private IEnumerator DoScrollUp()
+        {
+            // 설정 → 메인: UI + 카메라(게임 오브젝트) 모두 아래로 스크롤 복귀
+            var parentRt = settingsGroup.transform.parent.GetComponent<RectTransform>();
+            float sh = parentRt != null ? parentRt.rect.height : Screen.height;
+
+            var camZoom = FindObjectOfType<CameraZoom>();
+            float camWorldH = Camera.main != null ? Camera.main.orthographicSize * 2f : sh;
+
+            var menuRt = (RectTransform)mainMenuGroup.transform;
+            var settRt = (RectTransform)settingsGroup.transform;
+
+            mainMenuGroup.SetActive(true);
+            menuRt.anchoredPosition = new Vector2(0f, sh);
+            currentPanel = Panel.MainMenu;
+
+            const float duration = 0.44f;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                menuRt.anchoredPosition = new Vector2(0f, Mathf.Lerp( sh, 0f, t));
+                settRt.anchoredPosition = new Vector2(0f, Mathf.Lerp(0f, -sh, t));
+                if (camZoom != null) camZoom.transitionCameraYOffset = Mathf.Lerp(-camWorldH, 0f, t);
+                yield return null;
+            }
+            menuRt.anchoredPosition = Vector2.zero;
+            settRt.anchoredPosition = Vector2.zero;
+            if (camZoom != null) camZoom.transitionCameraYOffset = 0f; // 완전 복귀
+            settingsGroup.SetActive(false);
+            SwitchSettingsView(SettingsView.Preferences);
+            scrollCoroutine = null;
+        }
+
         private void SwitchStatsTab(StatsTab tab)
         {
             currentStatsTab = tab;
@@ -444,7 +538,7 @@ namespace HillyWings
 
             settingsButton = UIFactory.CreateButton(parent, "SettingsButton", "", 18, white, out settingsButtonText);
             settingsButton.image.color = iconBg;
-            settingsButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchTo(Panel.Settings); });
+            settingsButton.onClick.AddListener(() => { audio?.PlayClick(); OpenSettings(); });
 
             statsButton = UIFactory.CreateButton(parent, "StatsButton", "", 18, white, out statsButtonText);
             statsButton.image.color = iconBg;
@@ -607,6 +701,25 @@ namespace HillyWings
 
         private void BuildSettings(Transform parent)
         {
+            // 물결 레이어 — 하위 패널보다 먼저 추가해 뒤에 그려지게 함
+            var waveColors  = new Color[]{ new Color(0.08f, 0.32f, 0.70f, 0.82f),
+                                           new Color(0.12f, 0.42f, 0.80f, 0.72f),
+                                           new Color(0.20f, 0.52f, 0.88f, 0.60f) };
+            var waveSpeeds  = new float[]{ 0.85f, 1.25f, 1.65f };
+            var waveOffsets = new float[]{ 0f, 1.1f, 2.2f };
+            var waveHeights = new float[]{ 18f, 26f, 34f };
+            waterWavePanels = new WaterWavePanel[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var rt   = UIFactory.CreateChild(parent, $"WaveLayer{i}");
+                var wave = rt.gameObject.AddComponent<WaterWavePanel>();
+                wave.waveColor  = waveColors[i];
+                wave.waveSpeed  = waveSpeeds[i];
+                wave.timeOffset = waveOffsets[i];
+                wave.waveHeight = waveHeights[i];
+                waterWavePanels[i] = wave;
+            }
+
             settingsPreferencesGroup = UIFactory.CreateFullStretchChild(parent, "Preferences").gameObject;
             BuildSettingsPreferences(settingsPreferencesGroup.transform);
 
@@ -618,6 +731,12 @@ namespace HillyWings
 
             settingsSignupNicknameGroup = UIFactory.CreateFullStretchChild(parent, "SignupNickname").gameObject;
             BuildSettingsSignupNickname(settingsSignupNicknameGroup.transform);
+
+            // 위로 화살표 버튼 — 맨 마지막에 추가해 모든 콘텐츠 위에 그려짐
+            settingsUpButton = UIFactory.CreateButton(parent, "SettingsUpButton", "↑", 32,
+                Color.white, out settingsUpButtonText);
+            settingsUpButton.image.color = new Color(0.14f, 0.42f, 0.80f, 0.90f);
+            settingsUpButton.onClick.AddListener(() => { audio?.PlayClick(); CloseSettings(); });
         }
 
         private void BuildSettingsPreferences(Transform parent)
@@ -647,8 +766,7 @@ namespace HillyWings
             authEntryButton = UIFactory.CreateButton(parent, "AuthEntryButton", "", 15, brown, out authEntryButtonText);
             authEntryButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchSettingsView(SettingsView.AuthChoice); });
 
-            settingsBackButton = UIFactory.CreateButton(parent, "SettingsBackButton", "", 15, brown, out settingsBackButtonText);
-            settingsBackButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchTo(Panel.MainMenu); });
+            // 뒤로 버튼은 settingsUpButton(화면 상단 위화살표)으로 대체됨
         }
 
         private void BuildSettingsAuthChoice(Transform parent)
@@ -1127,6 +1245,25 @@ namespace HillyWings
 
         private void ReflowSettings(float cx, float cy)
         {
+            float sw = cx * 2f;
+            float sh = cy * 2f;
+
+            // 위로 화살표 버튼 — 화면 상단 중앙
+            const float upBtnSz = 68f;
+            UIFactory.SetTopLeftCentered((RectTransform)settingsUpButton.transform,
+                cx - upBtnSz * 0.5f, sh * 0.03f, upBtnSz, upBtnSz);
+
+            // 물결 레이어 — 화면 하단 세 개 겹쳐서 바다 느낌
+            if (waterWavePanels != null)
+            {
+                float[] tops = { 0.63f, 0.70f, 0.76f };
+                for (int i = 0; i < waterWavePanels.Length; i++)
+                {
+                    float t = sh * tops[i];
+                    UIFactory.SetTopLeft((RectTransform)waterWavePanels[i].transform, 0f, t, sw, sh - t);
+                }
+            }
+
             const float btnW = 260f, btnH = 46f, gap = 14f;
 
             // 환경설정
@@ -1151,9 +1288,6 @@ namespace HillyWings
             y += 30f;
             UIFactory.SetTopLeftCentered((RectTransform)logoutButton.transform, cx - btnW * 0.5f, y, btnW, btnH);
             UIFactory.SetTopLeftCentered((RectTransform)authEntryButton.transform, cx - btnW * 0.5f, y, btnW, btnH); // 같은 자리 - 로그인 여부에 따라 둘 중 하나만 보임
-
-            y += btnH + gap;
-            UIFactory.SetTopLeftCentered((RectTransform)settingsBackButton.transform, cx - btnW * 0.5f, y, btnW, btnH);
 
             // 로그인/회원가입 선택
             float ay = cy - 60f;
@@ -1345,8 +1479,6 @@ namespace HillyWings
             languageToggleText.text = Localization.Current == Language.Korean ? "English" : "한국어";
             logoutButtonText.text = Localization.Get("auth.logoutButton");
             authEntryButtonText.text = Localization.Get("settings.accountEntry");
-            settingsBackButtonText.text = Localization.Get("menu.back");
-
             authChoiceLoginButtonText.text = Localization.Get("auth.loginButton");
             authChoiceSignupButtonText.text = Localization.Get("auth.signupButton");
             authChoiceBackButtonText.text = Localization.Get("menu.back");

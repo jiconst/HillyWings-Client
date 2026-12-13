@@ -34,6 +34,10 @@ namespace HillyWings
         [SerializeField] private float zoomOutSmoothTimeSkyFlight = 0.03f; // Sky Flight 오브 버프 중: 초기 급등하는 속도에 즉각 따라가도록 훨씬 빠르게
         [SerializeField] private float zoomInSmoothTime = 0.35f; // 기준으로 복귀 시 더 느리고 부드럽게
 
+        // 설정 화면 스크롤 전환 중 StartScreen이 채우는 카메라 Y 오프셋(월드 유닛).
+        // CameraZoom의 skyBias 계산 위에 더해져 게임 오브젝트들도 같이 이동하게 함.
+        public float transitionCameraYOffset = 0f;
+
         private Camera cam;
         private BirdController bird;
         private float baseOrthoSize;
@@ -73,7 +77,7 @@ namespace HillyWings
             // skyBias=1은 하단 경계를 기준에 고정하고 여분을 전부 위로.
             float extra = Mathf.Max(0f, cam.orthographicSize - baseOrthoSize);
             var pos = cam.transform.position;
-            pos.y = extra * skyBias;
+            pos.y = extra * skyBias + transitionCameraYOffset; // 설정 화면 스크롤 전환 오프셋
             cam.transform.position = pos;
         }
     }
