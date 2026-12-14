@@ -168,6 +168,10 @@ namespace HillyWings
             var balloonSpawner = balloonGO.AddComponent<BalloonSpawner>();
             balloonSpawner.Configure(bird, cam, burst, seed + 5);
 
+            var skyOrbGO = new GameObject("SkyOrbSpawner");
+            var skyOrbSpawner = skyOrbGO.AddComponent<SkyOrbSpawner>();
+            skyOrbSpawner.Configure(bird, cam, burst, seed + 6);
+
             var dayGO = new GameObject("DayCycle");
             var dayCycle = dayGO.AddComponent<DayCycle>();
             // 속도 연동: 빠를수록 해가 느리게 움직임 (Tiny Wings 방식)
@@ -243,6 +247,7 @@ namespace HillyWings
             hud.BindCollectibles(coinSpawner, cloudSpawner, cam);
             hud.BindDroplet(dropletSpawner);
             hud.BindBalloon(balloonSpawner);
+            hud.BindSkyOrb(skyOrbSpawner);
             hud.BindDayCycle(dayCycle);
             hud.BindMeta(nest);
             hud.BindIdentity(profile, auth);

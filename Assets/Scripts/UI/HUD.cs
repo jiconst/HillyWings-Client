@@ -55,6 +55,7 @@ namespace HillyWings
         private CloudSpawner cloudSpawner;
         private DropletSpawner dropletSpawner;
         private BalloonSpawner balloonSpawner;
+        private SkyOrbSpawner  skyOrbSpawner;
         private NestMultiplier nest;
         private PlayerProfile profile;
         private AuthService auth;
@@ -228,6 +229,12 @@ namespace HillyWings
             balloonSpawner.OnPickupPopup += HandlePickupPopup;
         }
 
+        public void BindSkyOrb(SkyOrbSpawner skyOrbSpawnerRef)
+        {
+            skyOrbSpawner = skyOrbSpawnerRef;
+            skyOrbSpawner.OnPickupPopup += HandlePickupPopup;
+        }
+
         private void HandlePickupPopup(Vector3 worldPos, string text, Color color)
         {
             pickupToasts.Add(new PositionedToast { Text = text, Color = color, WorldPos = worldPos, Duration = pickupToastDuration, TimeLeft = pickupToastDuration });
@@ -294,6 +301,8 @@ namespace HillyWings
             }
             if (balloonSpawner != null)
                 balloonSpawner.OnPickupPopup -= HandlePickupPopup;
+            if (skyOrbSpawner != null)
+                skyOrbSpawner.OnPickupPopup -= HandlePickupPopup;
         }
 
         private void HandleGreatSlide(int streak, int gained)
