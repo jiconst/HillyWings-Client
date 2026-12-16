@@ -232,7 +232,8 @@ namespace HillyWings
         public void BindSkyOrb(SkyOrbSpawner skyOrbSpawnerRef)
         {
             skyOrbSpawner = skyOrbSpawnerRef;
-            skyOrbSpawner.OnPickupPopup += HandlePickupPopup;
+            skyOrbSpawner.OnPickupPopup  += HandlePickupPopup;
+            skyOrbSpawner.OnOrbCollected += HandleGreenPickup;
         }
 
         private void HandlePickupPopup(Vector3 worldPos, string text, Color color)
@@ -302,7 +303,10 @@ namespace HillyWings
             if (balloonSpawner != null)
                 balloonSpawner.OnPickupPopup -= HandlePickupPopup;
             if (skyOrbSpawner != null)
-                skyOrbSpawner.OnPickupPopup -= HandlePickupPopup;
+            {
+                skyOrbSpawner.OnPickupPopup  -= HandlePickupPopup;
+                skyOrbSpawner.OnOrbCollected -= HandleGreenPickup;
+            }
         }
 
         private void HandleGreatSlide(int streak, int gained)
@@ -333,17 +337,19 @@ namespace HillyWings
             // 요청으로 라벨 위에 닉네임 한 줄을 더 얹음.
             var scorePanel = UIFactory.CreatePanel(t, "ScorePanel", new Color(0f, 0f, 0f, 0.4f));
             scorePanelRect = (RectTransform)scorePanel.transform;
-            UIFactory.SetTopLeft(scorePanelRect, 12, 8, 340, 150);
+            // 모서리 여백: 아이폰 라운드 코너에서 UI 잘림 방지용 (기존 대비 3배)
+            const float cornerL = 36f, cornerT = 24f;
+            UIFactory.SetTopLeft(scorePanelRect, cornerL, cornerT, 340, 150);
 
             nicknameText = UIFactory.CreateText(t, "Nickname", 20, new Color(1f, 0.9f, 0.65f), TextAlignmentOptions.TopLeft, FontStyles.Bold);
-            UIFactory.SetTopLeft((RectTransform)nicknameText.transform, 24, 8, 300, 26);
+            UIFactory.SetTopLeft((RectTransform)nicknameText.transform, cornerL + 12, cornerT, 300, 26);
 
             scoreLabelText = UIFactory.CreateText(t, "ScoreLabel", 18, new Color(1f, 0.85f, 0.55f), TextAlignmentOptions.TopLeft, FontStyles.Bold);
-            UIFactory.SetTopLeft((RectTransform)scoreLabelText.transform, 24, 36, 200, 24);
+            UIFactory.SetTopLeft((RectTransform)scoreLabelText.transform, cornerL + 12, cornerT + 28, 200, 24);
             scoreLabelText.text = "SCORE"; // 정적 텍스트라 매 프레임 다시 설정할 필요 없음
 
             scoreText = UIFactory.CreateText(t, "Score", 60, new Color(1f, 0.95f, 0.75f), TextAlignmentOptions.TopLeft, FontStyles.Bold);
-            UIFactory.SetTopLeft((RectTransform)scoreText.transform, 24, 62, 360, 78);
+            UIFactory.SetTopLeft((RectTransform)scoreText.transform, cornerL + 12, cornerT + 54, 360, 78);
 
             // "레벨 값" 요청 -- Score 박스와 짝을 이루는 우측 상단 LEVEL 박스로
             // 승격(이전엔 "Island N · Mx" 한 줄짜리 평문 텍스트였음).
@@ -582,36 +588,38 @@ namespace HillyWings
             // (섬 진행 바/남은 거리/픽업 개수 박스)는 전부 이 박스의 x/폭 기준으로
             // 세로로 줄줄이 이어짐 -- 박스 하나 커지면 전부 다시 계산해야 하는
             // 이 화면의 고질적인 패턴(이전 HUD 작업들과 동일).
+            // 우측 상단: 모서리 여백 3배 (우측 20→60, 상단 8→24)
             const float levelPanelW = 180f, levelPanelH = 150f;
-            float levelX = Screen.width - levelPanelW - 20f;
-            UIFactory.SetTopLeft(levelPanelRect, levelX, 8f, levelPanelW, levelPanelH);
-            UIFactory.SetTopLeft((RectTransform)levelLabelText.transform, levelX + 16f, 16f, 140f, 24f);
+            const float cornerR = 60f, cornerT2 = 24f;
+            float levelX = Screen.width - levelPanelW - cornerR;
+            UIFactory.SetTopLeft(levelPanelRect, levelX, cornerT2, levelPanelW, levelPanelH);
+            UIFactory.SetTopLeft((RectTransform)levelLabelText.transform, levelX + 16f, cornerT2 + 8f, 140f, 24f);
             // PlayerLevel.Level = 누적 이동 거리 기반 계정 레벨(런 종료 후 저장됨).
             // gameManager.Island는 Multiplier 서브텍스트와 진행 바에서 계속 사용.
             levelText.text = playerLevel != null ? playerLevel.Level.ToString() : gameManager.Island.ToString();
-            UIFactory.SetTopLeft((RectTransform)levelText.transform, levelX + 16f, 44f, 140f, 68f);
+            UIFactory.SetTopLeft((RectTransform)levelText.transform, levelX + 16f, cornerT2 + 36f, 140f, 68f);
             levelMultText.text = $"{gameManager.Multiplier}x";
-            UIFactory.SetTopLeft((RectTransform)levelMultText.transform, levelX + 16f, 114f, 140f, 26f);
+            UIFactory.SetTopLeft((RectTransform)levelMultText.transform, levelX + 16f, cornerT2 + 106f, 140f, 26f);
 
             const float islandTrackH = 10f;
-            UIFactory.SetTopLeft(islandProgressTrackRect, levelX, 168f, levelPanelW, islandTrackH);
+            UIFactory.SetTopLeft(islandProgressTrackRect, levelX, cornerT2 + 160f, levelPanelW, islandTrackH);
             ((RectTransform)islandProgressFill.transform).sizeDelta =
                 new Vector2(levelPanelW * Mathf.Clamp01(gameManager.IslandProgress), 0f);
 
             islandRemainingText.text = $"{Mathf.Max(0f, gameManager.IslandRemainingDistance):0}m to Island {gameManager.Island + 1}";
-            UIFactory.SetTopLeft((RectTransform)islandRemainingText.transform, levelX, 184f, levelPanelW, 24f);
+            UIFactory.SetTopLeft((RectTransform)islandRemainingText.transform, levelX, cornerT2 + 176f, levelPanelW, 24f);
 
             // 요청: "골드/파랑/초록 몇 개 먹었는지 박스 안에" -- LEVEL 박스와
             // 오른쪽 끝을 맞춰서 정렬.
             const float pickupPanelW = 280f, pickupPanelH = 60f;
-            UIFactory.SetTopLeft(pickupCountsPanelRect, levelX + levelPanelW - pickupPanelW, 216f, pickupPanelW, pickupPanelH);
+            UIFactory.SetTopLeft(pickupCountsPanelRect, levelX + levelPanelW - pickupPanelW, cornerT2 + 208f, pickupPanelW, pickupPanelH);
             goldCountText.text = goldPickupCount.ToString("N0");
             blueCountText.text = bluePickupCount.ToString("N0");
             greenCountText.text = greenPickupCount.ToString("N0");
 
             // 일시정지 버튼: 픽업 카운트 박스 바로 아래, 우측 정렬
             const float pauseBtnW = 44f, pauseBtnH = 32f;
-            UIFactory.SetTopLeft(pauseButtonRect, levelX + levelPanelW - pauseBtnW, 284f, pauseBtnW, pauseBtnH);
+            UIFactory.SetTopLeft(pauseButtonRect, levelX + levelPanelW - pauseBtnW, cornerT2 + 276f, pauseBtnW, pauseBtnH);
 
             // 일시정지 오버레이 on/off
             if (pauseOverlay.activeSelf != isPaused) pauseOverlay.SetActive(isPaused);
@@ -693,7 +701,8 @@ namespace HillyWings
             // 줄 추가로 (12, 8, 340, 150)까지 커져서, 그 오른쪽 여백/trackY도
             // 다시 맞춤(패널 세로 중앙 8+150/2=83, trackH=18 -> trackY=74).
             // 바 자체도 135x14 -> 160x18, 태양 32 -> 38로 같이 키움.
-            const float trackX = 372f, trackY = 74f, trackW = 160f, trackH = 18f;
+            // trackY: 스코어 패널(y=24, h=150) 세로 중앙 기준
+            const float trackX = 396f, trackY = 90f, trackW = 160f, trackH = 18f;
             UIFactory.SetTopLeft(dayTrackRect, trackX, trackY, trackW, trackH);
 
             float t = dayCycle.DayTime;
@@ -708,8 +717,9 @@ namespace HillyWings
 
         private void UpdateStreakPanel()
         {
+            // 좌측 하단: 모서리 여백 3배 (좌 16→48, 하단 14→42)
             const float panelW = 210f, panelH = 56f;
-            UIFactory.SetTopLeft(streakPanelRect, 16f, Screen.height - panelH - 14f, panelW, panelH);
+            UIFactory.SetTopLeft(streakPanelRect, 48f, Screen.height - panelH - 42f, panelW, panelH);
 
             streakLabel.text = $"STREAK {slideJudge.SlideStreak}/3";
 
@@ -732,9 +742,9 @@ namespace HillyWings
             nestPanelBg.gameObject.SetActive(true);
             const float panelW = 230f;
             float panelH = 22f + missions.Length * 20f;
-            // 점수 패널이 닉네임 줄 추가로 (8, 150) -> 아래쪽 끝이 y=158로 다시
-            // 커짐 -- 그 아래로 여유 있게 내림(116 -> 168).
-            UIFactory.SetTopLeft(nestPanelRect, 20f, 168f, panelW, panelH);
+            // 고정 화면 좌표 — 다른 UI 요소 위치와 무관하게 독립적으로 지정
+            const float nestFixedX = 36f, nestFixedY = 192f;
+            UIFactory.SetTopLeft(nestPanelRect, nestFixedX, nestFixedY, panelW, panelH);
 
             nestHeaderText.text = string.Format(Localization.Get("hud.nestHeader"), nest.Bonus);
 

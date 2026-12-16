@@ -12,6 +12,7 @@ namespace HillyWings
         [SerializeField] private float flightDuration = 5.5f;
 
         public event Action<Vector3, string, Color> OnPickupPopup;
+        public event Action OnOrbCollected;
 
         private SkyOrbField    field;
         private BirdController bird;
@@ -95,9 +96,10 @@ namespace HillyWings
                 field.MarkTaken(i);
                 Vector3 worldPos = ToWorldPos(gm, canvasX, canvasY);
 
-                bird.StartSkyFlight(flightDuration);
+                bird.StartSkyFlight(flightDuration, 0.5f);
                 burst.Burst(worldPos, OrbColor, 16);
                 OnPickupPopup?.Invoke(worldPos, "SKY FLIGHT!", OrbColor);
+                OnOrbCollected?.Invoke();
             }
         }
 
