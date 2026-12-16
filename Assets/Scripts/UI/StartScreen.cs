@@ -1169,11 +1169,9 @@ namespace HillyWings
             const float edge = 80f;
             UIFactory.SetTopLeft(todayMissionsCoinPanelRect, sw - coinW - edge, edge, coinW, coinH);
 
-            // 타이틀 배너 — 코인 패널과 같은 높이(y=80), 왼쪽에서 코인 패널 직전까지
-            const float bannerH = coinH;
-            float bannerLeft = edge;
-            float bannerW = sw - coinW - edge - 20f - bannerLeft; // 코인 패널 20px 앞까지
-            UIFactory.SetTopLeft(todayMissionsBannerRect, bannerLeft, edge, bannerW, bannerH);
+            // 타이틀 배너 — 미션 행(rowW=760)과 같은 폭, 중앙 정렬
+            const float bannerW = 760f, bannerH = coinH;
+            UIFactory.SetTopLeftCentered(todayMissionsBannerRect, cx - bannerW * 0.5f, edge, bannerW, bannerH);
 
             // 병아리 화면 Y 기준으로 미션 박스(위)와 플레이 버튼(아래)를 배치
             float birdScreenY = GetBirdScreenY(sh);
