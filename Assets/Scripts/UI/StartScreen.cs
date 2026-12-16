@@ -187,11 +187,13 @@ namespace HillyWings
         private TMP_InputField nicknameField;
         private Button rerollButton;
         private TextMeshProUGUI rerollButtonText;
+        private RectTransform statsCoinPanelRect;
         private TextMeshProUGUI coinsText;
         private Button eggButton;
         private TextMeshProUGUI eggButtonText;
         private TextMeshProUGUI hatchText;
         private TextMeshProUGUI birdNameText;
+        private TextMeshProUGUI birdSkillText;
         private Button[] birdButtons;
         private Image[] birdSelectionBorders;
         private TextMeshProUGUI[] birdLockTexts;
@@ -560,7 +562,7 @@ namespace HillyWings
             // 타이틀 배너
             var banner = UIFactory.CreatePanel(parent, "TodayBanner", new Color(0.25f, 0.44f, 0.44f, 0.92f));
             todayMissionsBannerRect = (RectTransform)banner.transform;
-            todayMissionsBannerText = UIFactory.CreateText(todayMissionsBannerRect, "BannerText", 48, white, TextAlignmentOptions.Center, FontStyles.Bold);
+            todayMissionsBannerText = UIFactory.CreateText(todayMissionsBannerRect, "BannerText", 36, white, TextAlignmentOptions.Center, FontStyles.Bold);
             UIFactory.StretchFull((RectTransform)todayMissionsBannerText.transform);
 
             // 코인 카운터 (우상단)
@@ -583,7 +585,7 @@ namespace HillyWings
                 todayMissionRowRects[i] = (RectTransform)row.transform;
 
                 // 미션 텍스트 (왼쪽)
-                todayMissionRowTexts[i] = UIFactory.CreateText(row.transform, $"MissionText{i}", 34, darkBrown, TextAlignmentOptions.Left, FontStyles.Bold);
+                todayMissionRowTexts[i] = UIFactory.CreateText(row.transform, $"MissionText{i}", 20, darkBrown, TextAlignmentOptions.Left, FontStyles.Bold);
                 todayMissionRowTexts[i].overflowMode = TextOverflowModes.Ellipsis;
 
                 // 완료 상태 원 (중간-우측 경계)
@@ -639,12 +641,13 @@ namespace HillyWings
             var card = UIFactory.CreatePanel(parent, "StandardCard", teal);
             standardInfoCardRect = (RectTransform)card.transform;
 
-            // 배수 헤더 텍스트 "Nest Multiplier" (이탤릭 소제목)
+            // 배수 헤더 텍스트 "Nest Multiplier" — 타이틀 배너와 중복이므로 비활성화
             standardInfoMultiplierLabelText = UIFactory.CreateText(standardInfoCardRect, "MultiplierLabel", 36, darkBrown, TextAlignmentOptions.Center, FontStyles.Italic);
             UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierLabelText.transform, 20f, 14f, 400f, 28f);
+            standardInfoMultiplierLabelText.gameObject.SetActive(false);
 
-            // 큰 배수 값 텍스트 "Score X12"
-            standardInfoMultiplierValueText = UIFactory.CreateText(standardInfoCardRect, "MultiplierValue", 84, darkBrown, TextAlignmentOptions.Center, FontStyles.Bold);
+            // 배수 값 텍스트 "Score X12" — 소제목 삭제로 카드 상단에 단독 배치, 폰트 적당히
+            standardInfoMultiplierValueText = UIFactory.CreateText(standardInfoCardRect, "MultiplierValue", 56, darkBrown, TextAlignmentOptions.Center, FontStyles.Bold);
             UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierValueText.transform, 10f, 46f, 420f, 56f);
 
             // "For the next nest:" 섹션 헤더
@@ -884,16 +887,18 @@ namespace HillyWings
         private void BuildStats(Transform parent)
         {
             var brown = new Color(0.42f, 0.29f, 0.12f);
+            var white = Color.white;
 
-            statsTabLeaderboardButton = UIFactory.CreateButton(parent, "TabLeaderboard", "", 28, brown, out statsTabLeaderboardText);
+            // 탭 버튼: 흰 텍스트 — 배경색(갈색)이 RefreshStats에서 적용되어야 버튼처럼 보임
+            statsTabLeaderboardButton = UIFactory.CreateButton(parent, "TabLeaderboard", "", 28, white, out statsTabLeaderboardText);
             statsTabLeaderboardBg = statsTabLeaderboardButton.image;
             statsTabLeaderboardButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchStatsTab(StatsTab.Leaderboard); });
 
-            statsTabBirdsButton = UIFactory.CreateButton(parent, "TabBirds", "", 28, brown, out statsTabBirdsText);
+            statsTabBirdsButton = UIFactory.CreateButton(parent, "TabBirds", "", 28, white, out statsTabBirdsText);
             statsTabBirdsBg = statsTabBirdsButton.image;
             statsTabBirdsButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchStatsTab(StatsTab.Birds); });
 
-            statsTabMissionsButton = UIFactory.CreateButton(parent, "TabMissions", "", 28, brown, out statsTabMissionsText);
+            statsTabMissionsButton = UIFactory.CreateButton(parent, "TabMissions", "", 28, white, out statsTabMissionsText);
             statsTabMissionsBg = statsTabMissionsButton.image;
             statsTabMissionsButton.onClick.AddListener(() => { audio?.PlayClick(); SwitchStatsTab(StatsTab.Missions); });
 
@@ -919,26 +924,37 @@ namespace HillyWings
             // 0.15,0.08,0.05) 낮춰서 어떤 배경에서도 잘 읽히도록 함.
             leaderboardLines = new TextMeshProUGUI[MaxLeaderboardLines];
             for (int i = 0; i < MaxLeaderboardLines; i++)
-                leaderboardLines[i] = UIFactory.CreateText(parent, $"Line{i}", 56, new Color(0.15f, 0.08f, 0.05f), TextAlignmentOptions.TopLeft, FontStyles.Bold);
+                leaderboardLines[i] = UIFactory.CreateText(parent, $"Line{i}", 40, new Color(0.15f, 0.08f, 0.05f), TextAlignmentOptions.TopLeft, FontStyles.Bold);
         }
 
         private void BuildStatsBirdsTab(Transform parent)
         {
             var brown = new Color(0.42f, 0.29f, 0.12f);
+            var darkBrown = new Color(0.22f, 0.12f, 0.04f);
 
             BuildNicknameRow(parent, brown);
 
-            coinsText = UIFactory.CreateText(parent, "Coins", 64, new Color(0.85f, 0.6f, 0.1f), TextAlignmentOptions.TopLeft, FontStyles.Bold);
+            // 코인 — 메인/오늘의 미션과 동일한 노란 패널 형태, 우상단 배치
+            var coinPanel = UIFactory.CreatePanel(parent, "StatsCoinPanel", new Color(0.98f, 0.84f, 0.08f, 0.95f));
+            statsCoinPanelRect = (RectTransform)coinPanel.transform;
+            coinsText = UIFactory.CreateText(coinPanel.transform, "Coins", 40, darkBrown, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIFactory.StretchFull((RectTransform)coinsText.transform);
 
+            // 새 아이콘 줄 (eggButton 위)
+            BuildBirdRow(parent);
+
+            // 선택된 새 이름
+            birdNameText = UIFactory.CreateText(parent, "BirdName", 36, brown, TextAlignmentOptions.Center, FontStyles.Bold);
+
+            // 선택된 새 스킬 설명 — 이름 바로 아래
+            birdSkillText = UIFactory.CreateText(parent, "BirdSkill", 30, new Color(0.35f, 0.20f, 0.08f), TextAlignmentOptions.Center, FontStyles.Italic);
+
+            // 알 구매 / "새를 모두 모았어요" — 새 아이콘 아래
             eggButton = UIFactory.CreateButton(parent, "EggButton", "", 30, brown, out eggButtonText);
             eggButton.onClick.AddListener(OnEggButtonClicked);
 
-            hatchText = UIFactory.CreateText(parent, "HatchMessage", 56, new Color(1f, 0.6f, 0.15f), TextAlignmentOptions.Center, FontStyles.Bold);
+            hatchText = UIFactory.CreateText(parent, "HatchMessage", 44, new Color(1f, 0.6f, 0.15f), TextAlignmentOptions.Center, FontStyles.Bold);
             hatchText.gameObject.SetActive(false);
-
-            birdNameText = UIFactory.CreateText(parent, "BirdName", 48, brown, TextAlignmentOptions.Center, FontStyles.Bold);
-
-            BuildBirdRow(parent);
         }
 
         private void BuildStatsMissionsTab(Transform parent)
@@ -947,7 +963,7 @@ namespace HillyWings
 
             dailyLines = new TextMeshProUGUI[MaxDailyMissionLines];
             for (int i = 0; i < MaxDailyMissionLines; i++)
-                dailyLines[i] = UIFactory.CreateText(parent, $"DailyLine{i}", 52, new Color(0.15f, 0.08f, 0.05f), TextAlignmentOptions.TopLeft, FontStyles.Bold);
+                dailyLines[i] = UIFactory.CreateText(parent, $"DailyLine{i}", 28, new Color(0.15f, 0.08f, 0.05f), TextAlignmentOptions.TopLeft, FontStyles.Bold);
         }
 
         private void BuildNicknameRow(Transform parent, Color brown)
@@ -1122,7 +1138,7 @@ namespace HillyWings
             UIFactory.SetTopLeft(mainMenuCoinPanelRect, sw - coinW - edge, edge, coinW, coinH);
 
             // 닉네임: 화면 고정 위치 (병아리 위치 계산 제거)
-            const float nameH = 200f, nameW = 560f;
+            const float nameH = 400f, nameW = 560f;
             float nameY = sh * 0.08f;
             UIFactory.SetTopLeftCentered((RectTransform)mainMenuNicknameButton.transform, cx - nameW * 0.5f, nameY, nameW, nameH);
 
@@ -1148,22 +1164,28 @@ namespace HillyWings
             float sh = Screen.height;
             const int rowCount = 3;
 
-            // 타이틀 배너 (상단 중앙)
-            const float bannerW = 800f, bannerH = 100f;
-            UIFactory.SetTopLeftCentered(todayMissionsBannerRect, cx - bannerW * 0.5f, sh * 0.05f, bannerW, bannerH);
-
-            // 코인 카운터 (우상단)
+            // 코인 카운터 (우상단) — 메인 메뉴와 동일한 여백(80px)
             const float coinW = 320f, coinH = 80f;
-            UIFactory.SetTopLeft(todayMissionsCoinPanelRect, sw - coinW - 40f, 40f, coinW, coinH);
+            const float edge = 80f;
+            UIFactory.SetTopLeft(todayMissionsCoinPanelRect, sw - coinW - edge, edge, coinW, coinH);
+
+            // 타이틀 배너 — 코인 패널과 같은 높이(y=80), 왼쪽에서 코인 패널 직전까지
+            const float bannerH = coinH;
+            float bannerLeft = edge;
+            float bannerW = sw - coinW - edge - 20f - bannerLeft; // 코인 패널 20px 앞까지
+            UIFactory.SetTopLeft(todayMissionsBannerRect, bannerLeft, edge, bannerW, bannerH);
 
             // 병아리 화면 Y 기준으로 미션 박스(위)와 플레이 버튼(아래)를 배치
             float birdScreenY = GetBirdScreenY(sh);
 
-            // 미션 행들: 병아리 머리 위에 중앙 정렬
-            const float rowW = 760f, rowH = 100f, rowGap = 20f;
+            // 미션 행들: 배너 하단 아래부터 시작해 병아리 머리 위에서 끝나도록 배치
+            const float rowW = 760f, rowH = 72f, rowGap = 12f;
             float totalRowH = rowCount * rowH + (rowCount - 1) * rowGap;
-            float rowsTop = Mathf.Max(sh * 0.10f, birdScreenY - totalRowH - 70f);
-            const float statusSz = 90f, rewardW = 140f;
+            // 배너 하단(edge + bannerH) 아래 여백 20f 확보
+            float bannerBottom = edge + bannerH + 20f;
+            float rowsTop = Mathf.Max(bannerBottom, birdScreenY - totalRowH - 50f);
+            const float statusSz = 64f, rewardW = 140f;
+            const float rowTextH = 46f;
             float textW = rowW - statusSz - rewardW - 20f;
 
             for (int i = 0; i < rowCount; i++)
@@ -1172,7 +1194,7 @@ namespace HillyWings
                 UIFactory.SetTopLeftCentered(todayMissionRowRects[i], cx - rowW * 0.5f, rowY, rowW, rowH);
 
                 // 행 내부 — 로컬 좌표(부모 행 패널의 좌상단 기준)
-                UIFactory.SetTopLeft((RectTransform)todayMissionRowTexts[i].transform,  20f, (rowH - 60f) * 0.5f, textW, 60f);
+                UIFactory.SetTopLeft((RectTransform)todayMissionRowTexts[i].transform,  20f, (rowH - rowTextH) * 0.5f, textW, rowTextH);
                 UIFactory.SetTopLeft((RectTransform)todayMissionStatusImages[i].transform, textW + 14f, (rowH - statusSz) * 0.5f, statusSz, statusSz);
                 UIFactory.SetTopLeft(todayMissionRewardRects[i], rowW - rewardW, 0f, rewardW, rowH);
             }
@@ -1180,12 +1202,12 @@ namespace HillyWings
             // 플레이 버튼: 병아리 아래 중앙
             const float playBtnSz = 160f;
             UIFactory.SetTopLeftCentered((RectTransform)todayMissionsPlayButton.transform,
-                cx - playBtnSz * 0.5f, birdScreenY + 120f, playBtnSz, playBtnSz);
+                cx - playBtnSz * 0.5f, birdScreenY + 170f, playBtnSz, playBtnSz);
 
-            // 홈(뒤로) 버튼 (하단 왼쪽)
-            const float backBtnSz = 120f;
+            // 홈(뒤로) 버튼 — 메인 설정 버튼과 동일한 사이즈/위치(좌하단 80px 여백)
+            const float backBtnSz = 140f;
             UIFactory.SetTopLeftCentered((RectTransform)todayMissionsBackButton.transform,
-                80f + backBtnSz * 0.5f, sh - backBtnSz - 60f, backBtnSz, backBtnSz);
+                80f, sh - backBtnSz - 80f, backBtnSz, backBtnSz);
         }
 
         private void ReflowStandardInfo(float cx, float cy)
@@ -1194,12 +1216,10 @@ namespace HillyWings
             float sh = Screen.height;
 
             // 카드를 화면 오른쪽에 배치 — 왼쪽에 병아리·둥지·언덕이 보이도록.
-            // cardLeft = 화면 55% 지점, 오른쪽 여백 20px
             float cardLeft = sw * 0.55f;
             float cardW    = sw - cardLeft - 20f;
-            float cardCx   = cardLeft + cardW * 0.5f; // 오른쪽 패널 중심 X
 
-            // 코인 카운터 (왼쪽 상단 — 카드가 오른쪽을 차지하므로 왼쪽에 배치)
+            // 코인 카운터 (왼쪽 상단)
             const float coinW = 320f, coinH = 80f;
             UIFactory.SetTopLeft(standardInfoCoinPanelRect, 40f, 40f, coinW, coinH);
 
@@ -1208,20 +1228,24 @@ namespace HillyWings
             float bannerY = sh * 0.06f;
             UIFactory.SetTopLeft(standardInfoBannerRect, cardLeft, bannerY, cardW, bannerH);
 
-            // 카드: 콘텐츠 높이에 맞게 고정 — 화면을 꽉 채우지 않음
+            // 카드 내부 레이아웃 — 소제목("Nest Multiplier") 숨겨서 배수 값이 카드 맨 위로 올라옴
             const int   goalCount   = 3;
             const float goalRowH    = 76f, goalRowGap = 16f;
-            const float goalRowsTop = 220f;
-            // 콘텐츠 최하단: footer 하단 = goalRowsTop + 3행 + footer + 하단 여백
-            float contentH = goalRowsTop + goalCount * (goalRowH + goalRowGap) - goalRowGap + 26f + 20f;
-            float cardTop  = bannerY + bannerH + 8f;
-            float cardH    = contentH; // 콘텐츠 딱 맞는 높이
+            // 배수 값(Score X) 텍스트를 카드 상단에 배치, 폰트 56으로 줄임
+            const float valueH = 66f;
+            const float nestHeaderH = 40f;
+            const float nestHeaderTop = valueH + 10f;    // 배수 값 바로 아래
+            const float goalRowsTop   = nestHeaderTop + nestHeaderH + 8f;
+
+            // footer Y 계산 후 카드 높이 결정 — footer가 카드 하단을 넘지 않도록
+            float footerY = goalRowsTop + goalCount * (goalRowH + goalRowGap) + 8f;
+            float cardH   = footerY + 48f; // footer 높이 40 + 하단 패딩 8
+            float cardTop = bannerY + bannerH + 8f;
             UIFactory.SetTopLeft(standardInfoCardRect, cardLeft, cardTop, cardW, cardH);
 
-            // 카드 내부 (로컬 좌표)
-            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierLabelText.transform, 16f, 10f, cardW - 32f, 42f);
-            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierValueText.transform,  8f, 58f, cardW - 16f, 90f);
-            UIFactory.SetTopLeft((RectTransform)standardInfoNestHeaderText.transform,       16f, 160f, cardW - 32f, 40f);
+            // 카드 내부 (로컬 좌표) — multiplierLabel 비활성 상태이므로 위치 설정 불필요
+            UIFactory.SetTopLeft((RectTransform)standardInfoMultiplierValueText.transform, 8f, 8f, cardW - 16f, valueH);
+            UIFactory.SetTopLeft((RectTransform)standardInfoNestHeaderText.transform, 16f, nestHeaderTop, cardW - 32f, nestHeaderH);
 
             for (int i = 0; i < goalCount; i++)
             {
@@ -1231,20 +1255,19 @@ namespace HillyWings
                 UIFactory.SetTopLeft(standardInfoGoalRects[i], 10f, rowY, cardW - 20f, goalRowH);
                 UIFactory.SetTopLeft((RectTransform)standardInfoGoalTexts[i].transform, goalRowH + 4f, (goalRowH - 40f) * 0.5f, textW, 40f);
             }
-            float footerY = goalRowsTop + goalCount * (goalRowH + goalRowGap) + 8f;
+            // footer를 카드 하단 패딩 안쪽에 배치
             UIFactory.SetTopLeft((RectTransform)standardInfoFooterText.transform, 8f, footerY, cardW - 16f, 40f);
 
-            // 플레이 버튼: 카드 바로 아래 오른쪽 패널 중앙
-            const float playBtnSz = 180f;
-            float playBtnTop = cardTop + cardH + 20f;
+            // 플레이/홈 버튼: 오늘의 미션과 동일한 위치 — 병아리 아래(플레이), 하단 왼쪽(홈)
+            float birdScreenY = GetBirdScreenY(sh);
+            const float playBtnSz = 160f;
             UIFactory.SetTopLeftCentered((RectTransform)standardInfoPlayButton.transform,
-                cardCx - playBtnSz * 0.5f, playBtnTop, playBtnSz, playBtnSz);
+                cx - playBtnSz * 0.5f, birdScreenY + 170f, playBtnSz, playBtnSz);
 
-            // 홈(뒤로) 버튼: 플레이 버튼과 같은 높이, 화면 왼쪽
-            const float backBtnSz = 120f;
-            float backBtnTop = playBtnTop + (playBtnSz - backBtnSz) * 0.5f; // 플레이 버튼과 수직 중앙 정렬
+            // 홈(뒤로) 버튼 — 메인 설정 버튼과 동일한 사이즈/위치(좌하단 80px 여백)
+            const float backBtnSz = 140f;
             UIFactory.SetTopLeftCentered((RectTransform)standardInfoBackButton.transform,
-                40f + backBtnSz * 0.5f, backBtnTop, backBtnSz, backBtnSz);
+                80f, sh - backBtnSz - 80f, backBtnSz, backBtnSz);
         }
 
         private void ReflowSettings(float cx, float cy)
@@ -1402,49 +1425,78 @@ namespace HillyWings
 
         private void ReflowStatsLeaderboardTab(float cx)
         {
-            // 폰트가 28->56으로 커진 만큼 줄 간격/박스도 같이 키움.
+            // 폰트 40, 줄 높이 50, 간격 56
             float y = 160f;
             for (int i = 0; i < MaxLeaderboardLines; i++)
             {
-                UIFactory.SetTopLeftCentered((RectTransform)leaderboardLines[i].transform, cx - 400f, y, 800f, 60f);
-                y += 68f;
+                UIFactory.SetTopLeftCentered((RectTransform)leaderboardLines[i].transform, cx - 400f, y, 800f, 50f);
+                y += 56f;
             }
         }
 
         private void ReflowStatsBirdsTab(float cx)
         {
-            // 폰트 2배에 맞춰 박스/아이콘/간격도 2배로 키움.
-            UIFactory.SetTopLeft((RectTransform)nicknameField.transform, cx - 320f, 120f, 280f, 80f);
-            UIFactory.SetTopLeft((RectTransform)rerollButton.transform, cx - 32f, 120f, 100f, 80f);
-            UIFactory.SetTopLeft((RectTransform)coinsText.transform, cx + 80f, 128f, 360f, 72f);
+            float sw = Screen.width;
 
-            UIFactory.SetTopLeftCentered((RectTransform)eggButton.transform, cx - 160f, 240f, 320f, 72f);
-            UIFactory.SetTopLeftCentered((RectTransform)hatchText.transform, cx - 320f, 350f, 640f, 60f);
+            // 코인 패널 — 메인 메뉴와 동일한 우상단 위치/크기
+            const float coinW = 320f, coinH = 80f;
+            UIFactory.SetTopLeft(statsCoinPanelRect, sw - coinW - 80f, 80f, coinW, coinH);
+
+            // 새 아이콘 줄 — 병아리 바구니 아래, 겹치지 않게 충분한 간격
+            float sh = Screen.height;
+            float birdBasketY = GetBirdScreenY(sh);
+            const float basketGap = 180f;
 
             var birds = BirdPool.All;
             const float iconSize = 90f, spacing = 20f;
             float totalW = birds.Length * iconSize + (birds.Length - 1) * spacing;
             float startX = cx - totalW * 0.5f;
-            const float y = 440f;
+            float iconsY = birdBasketY + basketGap;
 
             for (int i = 0; i < birds.Length; i++)
             {
                 float x = startX + i * (iconSize + spacing);
-                UIFactory.SetTopLeft(birdIconRects[i], x, y, iconSize, iconSize);
-                UIFactory.SetTopLeft((RectTransform)birdSelectionBorders[i].transform, x - 4f, y - 4f, iconSize + 8f, iconSize + 8f);
+                UIFactory.SetTopLeft(birdIconRects[i], x, iconsY, iconSize, iconSize);
+                UIFactory.SetTopLeft((RectTransform)birdSelectionBorders[i].transform, x - 4f, iconsY - 4f, iconSize + 8f, iconSize + 8f);
             }
-            UIFactory.SetTopLeftCentered((RectTransform)birdNameText.transform, cx - 400f, y + iconSize + 30f, 800f, 56f);
+
+            // 새 이름 (아이콘 아래)
+            float nameY = iconsY + iconSize + 14f;
+            UIFactory.SetTopLeftCentered((RectTransform)birdNameText.transform, cx - 360f, nameY, 720f, 44f);
+
+            // 스킬 설명 (이름 아래)
+            float skillY = nameY + 44f + 6f;
+            UIFactory.SetTopLeftCentered((RectTransform)birdSkillText.transform, cx - 360f, skillY, 720f, 40f);
+
+            // 닉네임 + reroll — 병아리 머리 위 중앙 정렬
+            const float nickW = 380f, rerollW = 90f, rowGap = 10f;
+            float nickTotalW = nickW + rowGap + rerollW;
+            float nickStartX = cx - nickTotalW * 0.5f; // 화면 중앙 정렬
+            float nickY = birdBasketY - 72f - 160f; // 바구니(머리) 위로 충분히 올림
+            UIFactory.SetTopLeft((RectTransform)nicknameField.transform, nickStartX, nickY, nickW, 72f);
+            UIFactory.SetTopLeft((RectTransform)rerollButton.transform, nickStartX + nickW + rowGap, nickY, rerollW, 72f);
+
+            // 알 구매 / 새를 모두 모았어요 (닉네임 아래)
+            float eggY = nickY + 72f + 14f;
+            UIFactory.SetTopLeftCentered((RectTransform)eggButton.transform, cx - 200f, eggY, 400f, 72f);
+
+            // 부화 메시지 (알 버튼 아래)
+            UIFactory.SetTopLeftCentered((RectTransform)hatchText.transform, cx - 320f, eggY + 72f + 10f, 640f, 54f);
         }
 
         private void ReflowStatsMissionsTab(float cx)
         {
-            // 폰트 2배에 맞춰 박스/간격도 2배로 키움.
-            UIFactory.SetTopLeftCentered((RectTransform)dailyHeaderText.transform, cx - 320f, 120f, 640f, 64f);
-            float y = 210f;
+            float sw = Screen.width;
+            // 헤더 — 탭 버튼(y=60, h=72) 바로 아래 20px 간격
+            const float headerY = 60f + 72f + 20f; // = 152f
+            UIFactory.SetTopLeftCentered((RectTransform)dailyHeaderText.transform, cx - 320f, headerY, 640f, 56f);
+            // 미션 행 — 헤더 아래 중앙 정렬
+            const float listW = 330f;
+            float y = headerY + 56f + 16f;
             for (int i = 0; i < MaxDailyMissionLines; i++)
             {
-                UIFactory.SetTopLeftCentered((RectTransform)dailyLines[i].transform, cx - 400f, y, 800f, 60f);
-                y += 72f;
+                UIFactory.SetTopLeftCentered((RectTransform)dailyLines[i].transform, cx - listW * 0.5f, y, listW, 56f);
+                y += 64f;
             }
         }
 
@@ -1623,8 +1675,9 @@ namespace HillyWings
 
         private void RefreshStats()
         {
-            var activeColor = new Color(1f, 1f, 1f, 0.95f);
-            var inactiveColor = new Color(1f, 1f, 1f, 0.55f);
+            // 활성 탭: 짙은 갈색 / 비활성 탭: 반투명 갈색 — 버튼 외형 명확히 구분
+            var activeColor   = new Color(0.42f, 0.29f, 0.12f, 1.00f);
+            var inactiveColor = new Color(0.42f, 0.29f, 0.12f, 0.40f);
             statsTabLeaderboardBg.color = currentStatsTab == StatsTab.Leaderboard ? activeColor : inactiveColor;
             statsTabBirdsBg.color = currentStatsTab == StatsTab.Birds ? activeColor : inactiveColor;
             statsTabMissionsBg.color = currentStatsTab == StatsTab.Missions ? activeColor : inactiveColor;
@@ -1664,7 +1717,9 @@ namespace HillyWings
             }
 
             var selectedBird = collection.SelectedBird;
-            birdNameText.text = selectedBird.Perk == PerkType.None ? selectedBird.Name : $"{selectedBird.Name} · {selectedBird.PerkDescription}";
+            birdNameText.text = selectedBird.Name;
+            // 스킬 설명을 별도 텍스트에 표시 (Perk 없는 기본 새는 빈 칸)
+            birdSkillText.text = selectedBird.Perk == PerkType.None ? "" : selectedBird.PerkDescription;
 
             bool allOwned = collection.OwnedBirdIds.Count >= BirdPool.All.Length;
             eggButton.interactable = !allOwned;
