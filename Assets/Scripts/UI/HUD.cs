@@ -474,18 +474,18 @@ namespace HillyWings
 
         private void BuildNestPanel(Transform parent)
         {
-            var panel = UIFactory.CreatePanel(parent, "NestPanel", new Color(0f, 0f, 0f, 0.3f));
+            var panel = UIFactory.CreatePanel(parent, "NestPanel", new Color(0f, 0f, 0f, 0.65f));
             nestPanelRect = (RectTransform)panel.transform;
             nestPanelBg = panel;
 
-            nestHeaderText = UIFactory.CreateText(panel.transform, "NestHeader", 13, new Color(1f, 0.85f, 0.4f), TextAlignmentOptions.TopLeft, FontStyles.Bold);
-            UIFactory.SetTopLeft((RectTransform)nestHeaderText.transform, 8f, 2f, 214f, 18f);
+            nestHeaderText = UIFactory.CreateText(panel.transform, "NestHeader", 26, new Color(1f, 0.95f, 0.3f), TextAlignmentOptions.TopLeft, FontStyles.Bold);
+            UIFactory.SetTopLeft((RectTransform)nestHeaderText.transform, 16f, 4f, 428f, 36f);
 
             for (int i = 0; i < NestLinePoolSize; i++)
             {
-                var line = UIFactory.CreateText(panel.transform, $"NestLine{i}", 12, Color.white);
+                var line = UIFactory.CreateText(panel.transform, $"NestLine{i}", 24, new Color(0.9f, 0.95f, 1f));
                 nestLines[i] = line;
-                UIFactory.SetTopLeft((RectTransform)line.transform, 8f, 20f + i * 20f, 214f, 18f);
+                UIFactory.SetTopLeft((RectTransform)line.transform, 16f, 40f + i * 40f, 428f, 36f);
             }
         }
 
@@ -618,7 +618,7 @@ namespace HillyWings
             greenCountText.text = greenPickupCount.ToString("N0");
 
             // 일시정지 버튼: 픽업 카운트 박스 바로 아래, 우측 정렬
-            const float pauseBtnW = 44f, pauseBtnH = 32f;
+            const float pauseBtnW = 88f, pauseBtnH = 64f;
             UIFactory.SetTopLeft(pauseButtonRect, levelX + levelPanelW - pauseBtnW, cornerT2 + 276f, pauseBtnW, pauseBtnH);
 
             // 일시정지 오버레이 on/off
@@ -740,8 +740,8 @@ namespace HillyWings
             }
 
             nestPanelBg.gameObject.SetActive(true);
-            const float panelW = 230f;
-            float panelH = 22f + missions.Length * 20f;
+            const float panelW = 460f;
+            float panelH = 44f + missions.Length * 40f;
             // 고정 화면 좌표 — 다른 UI 요소 위치와 무관하게 독립적으로 지정
             const float nestFixedX = 36f, nestFixedY = 192f;
             UIFactory.SetTopLeft(nestPanelRect, nestFixedX, nestFixedY, panelW, panelH);
@@ -890,7 +890,7 @@ namespace HillyWings
             var bg = UIFactory.CreatePanel(parent, "PauseButton", new Color(0f, 0f, 0f, 0.45f));
             pauseButtonRect = (RectTransform)bg.transform;
 
-            var text = UIFactory.CreateText(bg.transform, "PauseIcon", 18,
+            var text = UIFactory.CreateText(bg.transform, "PauseIcon", 36,
                 Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
             text.text = "II";
             UIFactory.StretchFull((RectTransform)text.transform);
@@ -905,7 +905,7 @@ namespace HillyWings
             pauseOverlayRect = (RectTransform)overlay.transform;
 
             // 카드 패널 (STATS/MISSIONS 공통 컨테이너)
-            const float cardW = 460f, cardH = 400f;
+            const float cardW = 920f, cardH = 800f;
             var card = UIFactory.CreatePanel(overlay.transform, "PauseCard", new Color(0.62f, 0.82f, 0.78f, 0.97f));
             pauseCardRect = (RectTransform)card.transform;
 
@@ -917,8 +917,8 @@ namespace HillyWings
 
             // 하단 토글 버튼 (STATS ↔ MISSIONS)
             var toggleBtn = UIFactory.CreatePanel(card.transform, "ToggleBtn", new Color(0.72f, 0.42f, 0.22f));
-            UIFactory.SetTopLeft((RectTransform)toggleBtn.transform, (cardW - 240f) * 0.5f, cardH - 54f, 240f, 44f);
-            pauseToggleBtnText = UIFactory.CreateText(toggleBtn.transform, "ToggleLbl", 20,
+            UIFactory.SetTopLeft((RectTransform)toggleBtn.transform, (cardW - 480f) * 0.5f, cardH - 108f, 480f, 88f);
+            pauseToggleBtnText = UIFactory.CreateText(toggleBtn.transform, "ToggleLbl", 40,
                 Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
             pauseToggleBtnText.text = "MISSIONS";
             UIFactory.StretchFull((RectTransform)pauseToggleBtnText.transform);
@@ -937,26 +937,26 @@ namespace HillyWings
             var panel = UIFactory.CreatePanel(parent, "StatsPanel", Color.clear);
             pauseStatsPanel = panel.gameObject;
             var rt = (RectTransform)panel.transform;
-            UIFactory.SetTopLeft(rt, 0f, 0f, cardW, cardH - 60f);
+            UIFactory.SetTopLeft(rt, 0f, 0f, cardW, cardH - 120f);
 
             // 통계 항목: Label + Value
             string[] labels = { "SCORE", "GREAT SLIDES", "COINS", "DISTANCE", "ISLAND", "BLUE COINS", "GREEN ORBS" };
             for (int i = 0; i < labels.Length; i++)
             {
-                float rowY = 16f + i * 48f;
+                float rowY = 32f + i * 96f;
                 bool even = i % 2 == 0;
                 var rowBg = UIFactory.CreatePanel(panel.transform, $"StatRow{i}",
                     even ? new Color(0f, 0f, 0f, 0.08f) : Color.clear);
-                UIFactory.SetTopLeft((RectTransform)rowBg.transform, 0f, rowY, cardW, 46f);
+                UIFactory.SetTopLeft((RectTransform)rowBg.transform, 0f, rowY, cardW, 92f);
 
-                var lbl = UIFactory.CreateText(rowBg.transform, "Lbl", 17,
+                var lbl = UIFactory.CreateText(rowBg.transform, "Lbl", 34,
                     new Color(0.25f, 0.35f, 0.35f), TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
-                UIFactory.SetTopLeft((RectTransform)lbl.transform, 24f, 0f, cardW * 0.6f, 46f);
+                UIFactory.SetTopLeft((RectTransform)lbl.transform, 48f, 0f, cardW * 0.6f, 92f);
                 lbl.text = labels[i];
 
-                var val = UIFactory.CreateText(rowBg.transform, "Val", 20,
+                var val = UIFactory.CreateText(rowBg.transform, "Val", 40,
                     new Color(0.2f, 0.28f, 0.28f), TextAlignmentOptions.MidlineRight, FontStyles.Bold);
-                UIFactory.SetTopLeft((RectTransform)val.transform, 0f, 0f, cardW - 24f, 46f);
+                UIFactory.SetTopLeft((RectTransform)val.transform, 0f, 0f, cardW - 48f, 92f);
                 statValueTexts[i] = val;
             }
         }
@@ -966,12 +966,12 @@ namespace HillyWings
             var panel = UIFactory.CreatePanel(parent, "MissionsPanel", Color.clear);
             pauseMissionsPanel = panel.gameObject;
             var rt = (RectTransform)panel.transform;
-            UIFactory.SetTopLeft(rt, 0f, 0f, cardW, cardH - 60f);
+            UIFactory.SetTopLeft(rt, 0f, 0f, cardW, cardH - 120f);
 
-            pauseHeaderText = UIFactory.CreateText(panel.transform, "MissionHeader", 22,
+            pauseHeaderText = UIFactory.CreateText(panel.transform, "MissionHeader", 44,
                 new Color(0.2f, 0.3f, 0.3f), TextAlignmentOptions.Center, FontStyles.Bold);
             pauseHeaderText.text = "DAILY MISSIONS";
-            UIFactory.SetTopLeft((RectTransform)pauseHeaderText.transform, 0f, 10f, cardW, 36f);
+            UIFactory.SetTopLeft((RectTransform)pauseHeaderText.transform, 0f, 20f, cardW, 72f);
 
             for (int i = 0; i < 3; i++)
                 BuildMissionRow(panel.transform, i, cardW);
@@ -981,8 +981,8 @@ namespace HillyWings
 
         private void BuildMissionRow(Transform parent, int index, float cardW)
         {
-            float rowY = 52f + index * 86f;
-            const float rowH = 80f;
+            float rowY = 104f + index * 172f;
+            const float rowH = 160f;
 
             var row = UIFactory.CreatePanel(parent, $"MissionRow{index}",
                 index % 2 == 0 ? new Color(0f, 0f, 0f, 0.06f) : Color.clear);
@@ -991,20 +991,20 @@ namespace HillyWings
 
             // 순번 원
             var numBg = UIFactory.CreatePanel(row.transform, "NumBg", new Color(0.3f, 0.5f, 0.5f));
-            UIFactory.SetTopLeft((RectTransform)numBg.transform, 14f, 18f, 30f, 30f);
-            var numText = UIFactory.CreateText(numBg.transform, "Num", 15,
+            UIFactory.SetTopLeft((RectTransform)numBg.transform, 28f, 36f, 60f, 60f);
+            var numText = UIFactory.CreateText(numBg.transform, "Num", 30,
                 Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
             numText.text = (index + 1).ToString();
             UIFactory.StretchFull((RectTransform)numText.transform);
 
             // 미션 설명
-            missionTexts[index] = UIFactory.CreateText(row.transform, "MText", 15,
+            missionTexts[index] = UIFactory.CreateText(row.transform, "MText", 30,
                 new Color(0.2f, 0.3f, 0.3f), TextAlignmentOptions.TopLeft);
-            UIFactory.SetTopLeft((RectTransform)missionTexts[index].transform, 54f, 8f, 250f, 22f);
+            UIFactory.SetTopLeft((RectTransform)missionTexts[index].transform, 108f, 16f, 500f, 44f);
 
             // 진행 바
             var trackBg = UIFactory.CreatePanel(row.transform, "PTrack", new Color(0f, 0f, 0f, 0.2f));
-            UIFactory.SetTopLeft((RectTransform)trackBg.transform, 54f, 36f, 240f, 10f);
+            UIFactory.SetTopLeft((RectTransform)trackBg.transform, 108f, 72f, 480f, 20f);
             var fill = UIFactory.CreatePanel(trackBg.transform, "PFill", new Color(0.3f, 0.72f, 0.4f));
             missionProgressFills[index] = fill;
             var fillR = (RectTransform)fill.transform;
@@ -1015,23 +1015,23 @@ namespace HillyWings
             fillR.sizeDelta = Vector2.zero;
 
             // 진행 수치
-            missionProgressTexts[index] = UIFactory.CreateText(row.transform, "PText", 12,
+            missionProgressTexts[index] = UIFactory.CreateText(row.transform, "PText", 24,
                 new Color(0.35f, 0.45f, 0.45f), TextAlignmentOptions.TopLeft);
-            UIFactory.SetTopLeft((RectTransform)missionProgressTexts[index].transform, 54f, 50f, 240f, 18f);
+            UIFactory.SetTopLeft((RectTransform)missionProgressTexts[index].transform, 108f, 100f, 480f, 36f);
 
             // 코인 보상 배지
             var badge = UIFactory.CreatePanel(row.transform, "Badge", new Color(0.82f, 0.62f, 0.08f));
-            UIFactory.SetTopLeft((RectTransform)badge.transform, 306f, 14f, 58f, 28f);
-            var bText = UIFactory.CreateText(badge.transform, "BText", 13,
+            UIFactory.SetTopLeft((RectTransform)badge.transform, 612f, 28f, 116f, 56f);
+            var bText = UIFactory.CreateText(badge.transform, "BText", 26,
                 Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
-            bText.text = "✦100";
+            bText.text = "+100";
             UIFactory.StretchFull((RectTransform)bText.transform);
 
             // 완료 체크마크
             var check = UIFactory.CreatePanel(row.transform, "Check", new Color(0.2f, 0.72f, 0.32f));
             missionCheckmarks[index] = check;
-            UIFactory.SetTopLeft((RectTransform)check.transform, 372f, 14f, 28f, 28f);
-            var cText = UIFactory.CreateText(check.transform, "CText", 16,
+            UIFactory.SetTopLeft((RectTransform)check.transform, 744f, 28f, 56f, 56f);
+            var cText = UIFactory.CreateText(check.transform, "CText", 32,
                 Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
             cText.text = "✓";
             UIFactory.StretchFull((RectTransform)cText.transform);
@@ -1042,8 +1042,9 @@ namespace HillyWings
         {
             var bg = UIFactory.CreatePanel(parent, name, color);
             var rect = (RectTransform)bg.transform;
-            var lbl = UIFactory.CreateText(bg.transform, name + "Lbl", 32,
+            var lbl = UIFactory.CreateText(bg.transform, name + "Lbl", 64,
                 Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
+            lbl.font = UIFontProvider.GetSymbol();
             lbl.text = icon;
             UIFactory.StretchFull((RectTransform)lbl.transform);
             AddButtonHandler(bg.gameObject, onClick);
@@ -1116,8 +1117,8 @@ namespace HillyWings
         {
             UIFactory.SetTopLeft(pauseOverlayRect, 0f, 0f, Screen.width, Screen.height);
 
-            const float cardW = 460f, cardH = 400f;
-            const float btnSize = 80f, btnGap = 18f;
+            const float cardW = 920f, cardH = 800f;
+            const float btnSize = 160f, btnGap = 36f;
             float totalW = cardW + 24f + btnSize;
             float startX = (Screen.width - totalW) * 0.5f;
             float startY = (Screen.height - cardH) * 0.5f;

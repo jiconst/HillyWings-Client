@@ -60,7 +60,37 @@ namespace HillyWings
         // 프로젝트에 번들된 LiberationSans 경로 (최후 폴백 — 한글 불가, NRE 방지용)
         private const string LiberationSansPath = "Assets/TextMesh Pro/Fonts/LiberationSans.ttf";
 
+        // ▶ ↺ ⌂ 등 심볼 문자를 커버하는 폰트 후보 (macOS)
+        private static readonly (string path, int faceIndex)[] SymbolFontCandidates =
+        {
+            ("/System/Library/Fonts/Apple Symbols.ttf", 0),
+            ("/System/Library/Fonts/Supplemental/Arial Unicode.ttf", 0),
+        };
+
         private static TMP_FontAsset cached;
+        private static TMP_FontAsset cachedSymbol;
+
+        // ▶ ↺ ⌂ 등 특수 심볼 전용 폰트 — 한글 불필요한 아이콘 버튼에만 사용
+        public static TMP_FontAsset GetSymbol()
+        {
+            if (cachedSymbol != null) return cachedSymbol;
+
+            foreach (var (path, faceIndex) in SymbolFontCandidates)
+            {
+                if (!File.Exists(path)) continue;
+                var asset = TMP_FontAsset.CreateFontAsset(path, faceIndex, 64, 9, GlyphRenderMode.SDFAA, 1024, 1024);
+                if (asset != null)
+                {
+                    asset.name = "Runtime Symbol SDF";
+                    cachedSymbol = asset;
+                    return cachedSymbol;
+                }
+            }
+
+            // 심볼 폰트 없으면 기본 폰트 폴백 (경고 대신 □가 나올 수 있음)
+            cachedSymbol = Get();
+            return cachedSymbol;
+        }
 
         public static TMP_FontAsset Get()
         {

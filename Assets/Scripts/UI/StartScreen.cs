@@ -384,7 +384,7 @@ namespace HillyWings
             float sh = parentRt != null ? parentRt.rect.height : Screen.height;
 
             // 게임 오브젝트(지형·새·하늘)도 같이 이동 — CameraZoom.transitionCameraYOffset 사용
-            var camZoom = FindObjectOfType<CameraZoom>();
+            var camZoom = FindAnyObjectByType<CameraZoom>();
             float camWorldH = Camera.main != null ? Camera.main.orthographicSize * 2f : sh;
 
             var menuRt = (RectTransform)mainMenuGroup.transform;
@@ -422,7 +422,7 @@ namespace HillyWings
             var parentRt = settingsGroup.transform.parent.GetComponent<RectTransform>();
             float sh = parentRt != null ? parentRt.rect.height : Screen.height;
 
-            var camZoom = FindObjectOfType<CameraZoom>();
+            var camZoom = FindAnyObjectByType<CameraZoom>();
             float camWorldH = Camera.main != null ? Camera.main.orthographicSize * 2f : sh;
 
             var menuRt = (RectTransform)mainMenuGroup.transform;
@@ -1173,15 +1173,9 @@ namespace HillyWings
             const float bannerW = 760f, bannerH = coinH;
             UIFactory.SetTopLeftCentered(todayMissionsBannerRect, cx - bannerW * 0.5f, edge, bannerW, bannerH);
 
-            // 병아리 화면 Y 기준으로 미션 박스(위)와 플레이 버튼(아래)를 배치
-            float birdScreenY = GetBirdScreenY(sh);
-
-            // 미션 행들: 배너 하단 아래부터 시작해 병아리 머리 위에서 끝나도록 배치
+            // 미션 행들: 배너 하단 아래 고정 위치
             const float rowW = 760f, rowH = 72f, rowGap = 12f;
-            float totalRowH = rowCount * rowH + (rowCount - 1) * rowGap;
-            // 배너 하단(edge + bannerH) 아래 여백 20f 확보
-            float bannerBottom = edge + bannerH + 20f;
-            float rowsTop = Mathf.Max(bannerBottom, birdScreenY - totalRowH - 50f);
+            float rowsTop = edge + bannerH + 30f;
             const float statusSz = 64f, rewardW = 140f;
             const float rowTextH = 46f;
             float textW = rowW - statusSz - rewardW - 20f;
@@ -1197,10 +1191,10 @@ namespace HillyWings
                 UIFactory.SetTopLeft(todayMissionRewardRects[i], rowW - rewardW, 0f, rewardW, rowH);
             }
 
-            // 플레이 버튼: 병아리 아래 중앙
+            // 플레이 버튼: 화면 하단 중앙 고정
             const float playBtnSz = 160f;
             UIFactory.SetTopLeftCentered((RectTransform)todayMissionsPlayButton.transform,
-                cx - playBtnSz * 0.5f, birdScreenY + 170f, playBtnSz, playBtnSz);
+                cx - playBtnSz * 0.5f, sh - playBtnSz - 80f, playBtnSz, playBtnSz);
 
             // 홈(뒤로) 버튼 — 메인 설정 버튼과 동일한 사이즈/위치(좌하단 80px 여백)
             const float backBtnSz = 140f;
@@ -1256,11 +1250,10 @@ namespace HillyWings
             // footer를 카드 하단 패딩 안쪽에 배치
             UIFactory.SetTopLeft((RectTransform)standardInfoFooterText.transform, 8f, footerY, cardW - 16f, 40f);
 
-            // 플레이/홈 버튼: 오늘의 미션과 동일한 위치 — 병아리 아래(플레이), 하단 왼쪽(홈)
-            float birdScreenY = GetBirdScreenY(sh);
+            // 플레이/홈 버튼: 화면 하단 고정
             const float playBtnSz = 160f;
             UIFactory.SetTopLeftCentered((RectTransform)standardInfoPlayButton.transform,
-                cx - playBtnSz * 0.5f, birdScreenY + 170f, playBtnSz, playBtnSz);
+                cx - playBtnSz * 0.5f, sh - playBtnSz - 80f, playBtnSz, playBtnSz);
 
             // 홈(뒤로) 버튼 — 메인 설정 버튼과 동일한 사이즈/위치(좌하단 80px 여백)
             const float backBtnSz = 140f;
@@ -1440,16 +1433,12 @@ namespace HillyWings
             const float coinW = 320f, coinH = 80f;
             UIFactory.SetTopLeft(statsCoinPanelRect, sw - coinW - 80f, 80f, coinW, coinH);
 
-            // 새 아이콘 줄 — 병아리 바구니 아래, 겹치지 않게 충분한 간격
-            float sh = Screen.height;
-            float birdBasketY = GetBirdScreenY(sh);
-            const float basketGap = 180f;
-
+            // 새 아이콘 줄 — 닉네임 행 아래 고정 위치
             var birds = BirdPool.All;
             const float iconSize = 90f, spacing = 20f;
             float totalW = birds.Length * iconSize + (birds.Length - 1) * spacing;
             float startX = cx - totalW * 0.5f;
-            float iconsY = birdBasketY + basketGap;
+            const float iconsY = 650f;
 
             for (int i = 0; i < birds.Length; i++)
             {
@@ -1466,11 +1455,11 @@ namespace HillyWings
             float skillY = nameY + 44f + 6f;
             UIFactory.SetTopLeftCentered((RectTransform)birdSkillText.transform, cx - 360f, skillY, 720f, 40f);
 
-            // 닉네임 + reroll — 병아리 머리 위 중앙 정렬
+            // 닉네임 + reroll — 화면 상단 고정 위치 (아이콘과 독립)
             const float nickW = 380f, rerollW = 90f, rowGap = 10f;
             float nickTotalW = nickW + rowGap + rerollW;
-            float nickStartX = cx - nickTotalW * 0.5f; // 화면 중앙 정렬
-            float nickY = birdBasketY - 72f - 160f; // 바구니(머리) 위로 충분히 올림
+            float nickStartX = cx - nickTotalW * 0.5f;
+            const float nickY = 200f;
             UIFactory.SetTopLeft((RectTransform)nicknameField.transform, nickStartX, nickY, nickW, 72f);
             UIFactory.SetTopLeft((RectTransform)rerollButton.transform, nickStartX + nickW + rowGap, nickY, rerollW, 72f);
 
@@ -1489,11 +1478,11 @@ namespace HillyWings
             const float headerY = 60f + 72f + 20f; // = 152f
             UIFactory.SetTopLeftCentered((RectTransform)dailyHeaderText.transform, cx - 320f, headerY, 640f, 56f);
             // 미션 행 — 헤더 아래 중앙 정렬
-            const float listW = 330f;
+            float listW = Mathf.Min(760f, sw - 160f);
             float y = headerY + 56f + 16f;
             for (int i = 0; i < MaxDailyMissionLines; i++)
             {
-                UIFactory.SetTopLeftCentered((RectTransform)dailyLines[i].transform, cx - listW * 0.5f, y, listW, 56f);
+                UIFactory.SetTopLeftCentered((RectTransform)dailyLines[i].transform, cx - 150f, y, listW, 56f);
                 y += 64f;
             }
         }
