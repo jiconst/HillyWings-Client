@@ -43,11 +43,22 @@ namespace HillyWings
         private float baseOrthoSize;
         private float velocity;
 
+        // 최대 줌 아웃 시 화면 상단 canvas Y — BirdPhysics 천장으로 사용
+        // canvas space: Y=0이 기준 뷰 상단, 위로 갈수록 음수
+        public float MaxZoomCeilingCanvasY { get; private set; }
+
         public void Configure(Camera camera, BirdController birdRef)
         {
             cam = camera;
             bird = birdRef;
             baseOrthoSize = camera.orthographicSize;
+
+            // 최대 줌 아웃(maxOrthoSizeMultiplier) + skyBias 적용 시 화면 상단 계산
+            float maxOrtho  = baseOrthoSize * maxOrthoSizeMultiplier;
+            float maxCamY   = (maxOrtho - baseOrthoSize) * skyBias;
+            float maxWorldTop = maxCamY + maxOrtho;
+            float viewH     = baseOrthoSize * 2f;
+            MaxZoomCeilingCanvasY = viewH * 0.5f - maxWorldTop + 40f; // 여백 40px
         }
 
         private void LateUpdate()

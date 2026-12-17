@@ -141,6 +141,8 @@ namespace HillyWings
             var zoomGO = new GameObject("CameraZoom");
             var cameraZoom = zoomGO.AddComponent<CameraZoom>();
             cameraZoom.Configure(cam, bird);
+            // 최대 줌 아웃 시 화면 상단을 Sky Flight 천장으로 고정
+            bird.SetSkyFlightCeiling(cameraZoom.MaxZoomCeilingCanvasY);
 
             var feverGO = new GameObject("FeverSystem");
             var fever = feverGO.AddComponent<FeverSystem>();

@@ -15,6 +15,7 @@ namespace HillyWings
     {
         [SerializeField] private float radius = 15f;
         [SerializeField] private float startXFraction = 0.5f;
+        private float pendingSkyFlightCeilingY = 60f; // physics 생성 전 호출 대비 임시 저장
         // Sky Flight 중 거리 점수 비율 — 공중에 떠 있는 동안 HUD 점수가 멈춰 보이는 현상 방지
         [SerializeField] private float skyFlightScoreRate = 0.03f;
         // Tiny Wings 방식: 이동 거리 자체에서 항상 소량의 점수가 쌓임 (Great Slide / 픽업 이벤트와 별개)
@@ -85,6 +86,7 @@ namespace HillyWings
             float canvasStartX = width * startXFraction;
 
             physics = new BirdPhysics(canvasStartX, radius, gm.Ground);
+            physics.SkyFlightCeilingY = pendingSkyFlightCeilingY;
             physics.Reset(gm.ScrollX);
             TotalAirborneTime    = 0f;
             IsIslandFlightActive = false;
@@ -104,6 +106,14 @@ namespace HillyWings
 
         // 스피드 코인 픽업(M3)이 사용: 참조값 +260.
         public void AddSpeedBoost(float amount) => physics.AddSpeed(amount);
+
+        // CameraZoom.Configure() 직후 GameBootstrapper에서 한 번 호출 — 최대 줌 천장 고정
+        // physics는 첫 BeginRun() 이후에 생성되므로 필드에 저장했다가 physics 생성 시 적용
+        public void SetSkyFlightCeiling(float canvasY)
+        {
+            pendingSkyFlightCeilingY = canvasY;
+            if (physics != null) physics.SkyFlightCeilingY = canvasY;
+        }
 
         // 섬 전환 비행에서 내부적으로 사용 — duration초 동안 실제 물리 시뮬레이션 비행.
         public void StartSkyFlight(float duration, float launchScale = 1f) => physics.StartSkyFlight(duration, launchScale);
