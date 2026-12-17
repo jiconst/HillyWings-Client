@@ -29,6 +29,10 @@ namespace HillyWings
         // 섬 전환 비행용 약한 중력 — GravAir의 ~15%로 몇 초 동안 떠 있을 만큼 가벼움.
         public const float SkyFlightGravity = 220f;
 
+        // Sky Flight 중 최고 높이 제한 — canvas Y (상단=0, 아래로 증가)
+        // 화면 상단에서 60px 여유를 두고 더 위로 못 올라가게 막음
+        public const float SkyFlightMinY = 60f;
+
         // 지형 크기·중력 상향에 맞춰 발사 조건 강화 — 발사가 희귀해져 타이밍 보람 증가.
         // DownhillSlopeThreshold 0.04→0.10: 명확히 내리막인 경우에만 Great Slide 인정.
         // LaunchSlopeThreshold -0.07→-0.18: 적당히 가파른 오르막에서만 발사.
@@ -208,6 +212,13 @@ namespace HillyWings
             float g = skyFlightActive ? SkyFlightGravity : (holding ? GravHold : GravAir);
             VerticalVelocity += g * dt;
             CanvasY += VerticalVelocity * dt;
+
+            // Sky Flight 중 화면 상단 이탈 방지 — 위로 튀어나가면 속도를 0으로 꺾음
+            if (skyFlightActive && CanvasY < SkyFlightMinY)
+            {
+                CanvasY = SkyFlightMinY;
+                if (VerticalVelocity < 0f) VerticalVelocity = 0f;
+            }
 
             float groundY = ground.GroundY(worldBirdX) - radius;
             IsDiving = false;

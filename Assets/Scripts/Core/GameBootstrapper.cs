@@ -54,6 +54,13 @@ namespace HillyWings
 
         private void Start()
         {
+            // 스플래시 화면을 먼저 보여주고, 끝나면 본 초기화 실행
+            var splash = gameObject.AddComponent<SplashScreen>();
+            splash.Show(InitGame);
+        }
+
+        private void InitGame()
+        {
             var cam = Camera.main;
             if (cam == null)
             {
